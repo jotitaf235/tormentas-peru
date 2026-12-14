@@ -294,7 +294,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .lede.photo h1,.lede.photo .ed,.lede.photo p{color:#fff}
 .lede.photo #sub,.lede.photo .ed{color:#d7ebe8}
 .nband.photo{background-image:linear-gradient(100deg,#6d0f23f0 0%,#c8361fd9 55%,#e8692eb3 100%),var(--img)}
-.cover{background-image:radial-gradient(120% 90% at 75% 40%,#0e4a59cc 0%,#062a33e6 45%,#03151af7 100%),var(--img);background-size:cover;background-position:center}
+.cover{background-image:linear-gradient(90deg,#03151af5 0%,#03151ad0 38%,#03151a8c 70%,#03151a66 100%),var(--img);background-size:cover;background-position:center}
 .credit{display:inline-block;margin-top:10px;font-size:12px;color:#ffffffb3!important;text-decoration:none}
 .credit:hover{text-decoration:underline}
 .cover-note .credit{margin:0 0 0 6px}
