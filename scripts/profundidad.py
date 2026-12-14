@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-profundidad.py: temperatura del mar en profundidad frente al Perú (0 a 300 m),
+profundidad.py: temperatura del mar en profundidad frente al Perú (0 a 500 m),
 con el modelo oceánico global de Copernicus Marine (GLOBAL_ANALYSISFORECAST_PHY_001_024,
 1/12°, diario). Escribe data/profundidad.json para la sección experta del boletín.
 
@@ -26,7 +26,7 @@ import numpy as np
 
 SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "profundidad.json")
 DATASET = "cmems_mod_glo_phy-thetao_anfc_0.083deg_P1D-m"
-PROF_MAX = 300
+PROF_MAX = 500
 PUERTOS = [("Paita", -5.08), ("Chicama", -7.69), ("Chimbote", -9.46), ("Callao", -12.07),
            ("Pisco", -13.71), ("Ilo", -17.64)]
 costa = lambda la: -70.4 - 0.79 * (la + 18.3)   # línea de costa aproximada (lon)
@@ -63,11 +63,21 @@ def main():
     fecha = str(ds["time"].values[0])[:10]
 
     def perfil(la, lo):
-        for extra in (0, -0.25, -0.5, -0.75):   # si cae sobre tierra, se aleja de la costa
+        """Perfil en el primer punto mar adentro con agua de al menos 400 m de fondo
+        (la plataforma continental es poco profunda y no llega a la isoterma de 15 °C)."""
+        mejor = None
+        for extra in np.arange(0, -2.01, -0.125):
             p = T.sel(latitude=la, longitude=lo + extra, method="nearest").values.astype(float)
-            if not np.isnan(p[0]):
+            validos = [k for k in range(len(p)) if not np.isnan(p[k])]
+            if not validos:
+                continue
+            if mejor is None or validos[-1] > mejor[0]:
+                mejor = (validos[-1], p)
+            if prof[validos[-1]] >= 400:
                 break
-        return [None if np.isnan(v) else round(float(v), 2) for v in p]
+        if mejor is None:
+            return [None] * len(prof)
+        return [None if np.isnan(v) else round(float(v), 2) for v in mejor[1]]
 
     def isoterma(p, nivel):
         """Profundidad (m) donde la temperatura cruza `nivel` por primera vez al bajar."""
@@ -81,12 +91,12 @@ def main():
 
     # corte a lo largo de la costa, a ~0.5° mar adentro
     lats = [round(x, 2) for x in np.arange(-3.5, -18.01, -0.25)]
-    corte = [perfil(la, costa(la) - 0.5) for la in lats]          # [lat][prof]
+    corte = [perfil(la, costa(la) - 0.3) for la in lats]          # [lat][prof]
     seccion = [[corte[i][k] for i in range(len(lats))] for k in range(len(prof))]  # [prof][lat]
 
     puertos = []
     for n, la in PUERTOS:
-        p = perfil(la, costa(la) - 0.5)
+        p = perfil(la, costa(la) - 0.3)
         puertos.append({"n": n, "la": la, "z15": isoterma(p, 15), "z20": isoterma(p, 20),
                         "t0": p[0], "t50": p[min(range(len(prof)), key=lambda k: abs(prof[k] - 50))],
                         "t100": p[min(range(len(prof)), key=lambda k: abs(prof[k] - 100))]})

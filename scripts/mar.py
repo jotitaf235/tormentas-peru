@@ -17,7 +17,7 @@ Uso:
     pip install requests pypdf
     python scripts/mar.py
 """
-import argparse, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata
+import argparse, io, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from datetime import datetime, timezone
 
 import requests
@@ -174,8 +174,20 @@ def main():
                 return
         except Exception:
             pass
-    im = imarpe() or previo.get("imarpe")
-    oi = oisst() or previo.get("oisst")
+    im = oi = None
+    for intento in range(3):
+        try:
+            im = imarpe()
+            break
+        except Exception as e:
+            print(f"Aviso: IMARPE no respondió (intento {intento + 1}): {e}", file=sys.stderr)
+            time.sleep(20)
+    try:
+        oi = oisst()
+    except Exception as e:
+        print(f"Aviso: OISST falló: {e}", file=sys.stderr)
+    im = im or previo.get("imarpe")
+    oi = oi or previo.get("oisst")
     out = {"generado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "imarpe": im, "oisst": oi}
     os.makedirs(BASE, exist_ok=True)
     with open(SALIDA + ".tmp", "w", encoding="utf-8") as f:

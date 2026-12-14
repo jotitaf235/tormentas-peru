@@ -326,7 +326,7 @@ details.tech summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 </style>
 <section class="deep2 exp" id="profundidad">
  <div class="w">
-  <h2 id="pT">El mar por dentro: temperatura hasta 300 m</h2>
+  <h2 id="pT">El mar por dentro: temperatura hasta 500 m</h2>
   <p class="lead">Con El Niño el agua caliente no solo cubre la superficie, también se hace más gruesa. Un buen termómetro es la isoterma de 15 °C, es decir, a qué profundidad está el agua de 15 °C: cuanto más honda, más fuerte el calentamiento. Datos del modelo oceánico de Copernicus Marine, que asimila boyas Argo y satélites.</p>
   <div id="pBody"></div>
  </div>
@@ -875,7 +875,7 @@ function banner(){
 let PROF=null;
 function deep(){
  const P=PROF,el=$('pBody');
- if(!P||!P.seccion){el.innerHTML=`<div class="setup"><strong>Esta sección se activa en la versión web publicada en GitHub.</strong> Usa tu cuenta gratuita de Copernicus Marine, guardada como secreto del repositorio para que nadie más la vea:<ol><li>En tu repositorio de GitHub: Settings → Secrets and variables → Actions → New repository secret.</li><li>Crea <code>COPERNICUSMARINE_SERVICE_USERNAME</code> con tu usuario y <code>COPERNICUSMARINE_SERVICE_PASSWORD</code> con tu contraseña.</li><li>En la siguiente actualización automática aparece aquí el corte del mar hasta 300 m y la profundidad de las isotermas.</li></ol></div>`;return}
+ if(!P||!P.seccion){el.innerHTML=`<div class="setup"><strong>Esta sección se activa en la versión web publicada en GitHub.</strong> Usa tu cuenta gratuita de Copernicus Marine, guardada como secreto del repositorio para que nadie más la vea:<ol><li>En tu repositorio de GitHub: Settings → Secrets and variables → Actions → New repository secret.</li><li>Crea <code>COPERNICUSMARINE_SERVICE_USERNAME</code> con tu usuario y <code>COPERNICUSMARINE_SERVICE_PASSWORD</code> con tu contraseña.</li><li>En la siguiente actualización automática aparece aquí el corte del mar hasta 500 m y la profundidad de las isotermas.</li></ol></div>`;return}
  const lats=P.lats,pr=P.prof,nd=pr.length,nl=lats.length,W=720,H=330,L0=46,R0=10,T0=14,B0=34,zmax=pr[nd-1];
  const X=j=>L0+j/(nl-1)*(W-L0-R0),Yz=z=>T0+z/zmax*(H-T0-B0);
  const Yi=i=>{const k=Math.max(0,Math.min(nd-2,Math.floor(i))),t=i-k;return Yz(pr[k]+t*(pr[k+1]-pr[k]))};
@@ -893,11 +893,11 @@ function deep(){
  for(const v of lv){const key=v===15||v===20,segs=cs[v];if(!segs.length)continue;
   g+=`<path d="${segs.map(([a,b])=>`M${X(a[1]).toFixed(1)},${Yi(a[0]).toFixed(1)}L${X(b[1]).toFixed(1)},${Yi(b[0]).toFixed(1)}`).join('')}" stroke="${key?'#061d24':'#ffffff'}" stroke-width="${key?2.4:.7}" opacity="${key?1:.6}" fill="none"/>`;
   if(key){const sg=segs.reduce((b,s)=>s[0][1]>b[0][1]?s:b,segs[0]);g+=`<text x="${(X(sg[0][1])-4).toFixed(1)}" y="${(Yi(sg[0][0])-5).toFixed(1)}" font-size="13" font-weight="800" text-anchor="end" fill="#061d24" paint-order="stroke" stroke="#ffffffcc" stroke-width="3">${v} °C</text>`}}
- for(const z of[0,50,100,150,200,250,300].filter(z=>z<=zmax))g+=`<text x="${L0-6}" y="${(Yz(z)+4).toFixed(1)}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${z} m</text>`;
+ for(const z of[0,50,100,200,300,400,500].filter(z=>z<=zmax))g+=`<text x="${L0-6}" y="${(Yz(z)+4).toFixed(1)}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${z} m</text>`;
  for(const p of P.puertos){const j=lats.findIndex(l=>l<=p.la);if(j<0)continue;g+=`<line x1="${X(j)}" x2="${X(j)}" y1="${H-B0}" y2="${H-B0+6}" stroke="currentColor"/><text x="${X(j)}" y="${H-10}" font-size="12" text-anchor="middle" fill="currentColor">${esc(p.n)}</text>`}
  const z15=P.puertos.filter(p=>p.z15!=null),deepest=z15.length?z15.reduce((b,p)=>p.z15>b.z15?p:b):null;
  if(deepest)$('pT').textContent=`El agua de 15 °C está hasta ${Math.round(deepest.z15)} m de profundidad (${deepest.n})`;
- el.innerHTML=`<div class="dgrid"><div class="sec"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Corte de temperatura del mar a lo largo de la costa">${g}</svg><p style="font-size:13px;color:var(--mut);margin:6px 0 0">Corte a ~50 km de la costa, de norte (izquierda) a sur (derecha). Líneas negras: isotermas de 15 y 20 °C. ${esc(P.fuente)}, ${esc(P.fecha)}.</p></div>
+ el.innerHTML=`<div class="dgrid"><div class="sec"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Corte de temperatura del mar a lo largo de la costa">${g}</svg><p style="font-size:13px;color:var(--mut);margin:6px 0 0">Corte frente a la costa, sobre el primer punto con agua de más de 400 m de fondo, de norte (izquierda) a sur (derecha). Líneas negras: isotermas de 15 y 20 °C. ${esc(P.fuente)}, ${esc(P.fecha)}.</p></div>
  <div><div class="ports"><div class="h"><span>Frente a</span><span>Isoterma 15 °C</span><span>Isoterma 20 °C</span><span>A 50 m</span></div>${P.puertos.map(p=>`<div><span>${esc(p.n)}</span><span>${p.z15==null?'—':Math.round(p.z15)+' m'}</span><span>${p.z20==null?'—':Math.round(p.z20)+' m'}</span><span>${p.t50==null?'—':p.t50.toFixed(1)+' °C'}</span></div>`).join('')}</div>
  <p style="font-size:14px;color:var(--mut)">En años normales, frente a la costa central la isoterma de 15 °C suele estar a menos de 50 m, por el afloramiento de agua fría. Si aparece mucho más honda, el calor de El Niño llegó a capas profundas y tarda más en irse.</p></div></div>`;
 }
