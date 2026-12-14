@@ -6,7 +6,9 @@ Mapa público e interactivo de lluvias y tormentas para todo el Perú, con pron�
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | El mapa: Leaflet, capas, línea de tiempo, búsqueda de ciudad, alertas por departamento, modo experto. |
+| `index.html` | El boletín: mapa, zonas, alertas, El Niño y el mar, aprendizaje, indicadores (modo experto). |
+| `metodologia.html` | Metodología completa: ingredientes, fórmulas, modelo que aprende, fuentes y referencias. |
+| `assets/estilos.css`, `assets/app.js` | Estilos y lógica compartidos (Leaflet, cálculo del riesgo, gráficos). |
 | `data/latest.json` | Los datos que lee el mapa. Lo reescribe el script cada hora. |
 | `data/departamentos.geojson` | Límites de los 25 departamentos (INEI, vía peru-geojson). |
 | `data/paises.json` | Contorno del Perú y países vecinos (Natural Earth, vía world-atlas). |

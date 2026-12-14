@@ -55,6 +55,7 @@ HOURLY = [
     "dew_point_850hPa", "dew_point_700hPa", "relative_humidity_500hPa",
     "wind_speed_300hPa", "wind_direction_300hPa", "wind_speed_200hPa", "wind_direction_200hPa",
     "precipitation_probability", "precipitation", "relative_humidity_2m", "temperature_2m",
+    "vertical_velocity_500hPa",
 ]
 PASO_H = 1          # un cuadro por hora
 HORAS = 48          # horizonte
@@ -179,7 +180,7 @@ def main():
 
     horas = fc[0]["hourly"]["time"]
     idx = list(range(0, HORAS, PASO_H))                  # 0, 1, ..., 47
-    claves = ["cape", "li", "cin", "pw", "hr5", "k", "inv", "u3", "div", "pp", "pr", "hr2", "t2"]
+    claves = ["cape", "li", "cin", "pw", "hr5", "k", "inv", "u3", "div", "pp", "pr", "hr2", "t2", "w5"]
     vars_ = {c: [[None] * len(tierra) for _ in idx] for c in claves}
     u2 = [[None] * len(tierra) for _ in idx]
     v2 = [[None] * len(tierra) for _ in idx]
@@ -212,6 +213,8 @@ def main():
                 "pp": r1(g("precipitation_probability", i), 0),
                 "pr": r1(sum(lluvia)) if lluvia else None,
                 "hr2": r1(g("relative_humidity_2m", i), 0), "t2": r1(g("temperature_2m", i)),
+                # velocidad vertical en 500 hPa en cm/s (positivo = el aire sube)
+                "w5": r1(g("vertical_velocity_500hPa", i) * 100) if g("vertical_velocity_500hPa", i) is not None else None,
             }
             for c, v in vals.items():
                 vars_[c][f][j] = v

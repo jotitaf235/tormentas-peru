@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metodología · Tormentas Perú</title>
+<meta name="claude:search" content="Página de metodología del boletín Tormentas Perú: explica los ingredientes de las tormentas, las fórmulas de cada índice (CAPE, Lifted Index, índice K, CIN, inversión, divergencia), el potencial de rayos CAPE por lluvia, el umbral de 26 °C del mar para lluvias en la costa, el modelo que aprende de sus errores, las fuentes de datos y las referencias científicas.">
+<meta name="description" content="Cómo calcula Tormentas Perú el riesgo de lluvias y tormentas: ingredientes, fórmulas, modelo que aprende y fuentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilos.css">
+<style>
+.doc{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;padding-block:30px 50px}
+@media(max-width:900px){.doc{grid-template-columns:minmax(0,1fr)}.toc{position:static!important}}
+.toc{position:sticky;top:96px;align-self:start;display:grid;gap:2px;font-size:15px}
+.toc b{margin-bottom:6px}
+.toc a{color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:8px;border-left:3px solid transparent}
+.toc a:hover{background:var(--card);color:var(--ink);border-left-color:var(--hot)}
+.art{max-width:760px}
+.art h1{font-size:clamp(34px,5vw,52px);margin-bottom:12px}
+.art h2{margin:42px 0 10px;font-size:clamp(26px,3.4vw,34px)}
+.art h3{margin:22px 0 6px;font-size:18px}
+.art p,.art li{font-size:17px;line-height:1.7}
+.art .kick{font-size:19px;color:var(--mut)}
+.f{background:var(--card);border-left:4px solid #0b3d4a;border-radius:8px;padding:12px 16px;margin:12px 0;font:500 16px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.call{background:light-dark(#fff4ec,#2a1712);border-left:4px solid var(--hot);border-radius:8px;padding:14px 18px;margin:16px 0}
+.call b{display:block;margin-bottom:4px}
+.art table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+.art td,.art th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.art th{color:var(--mut);font-weight:600}
+.refs li{font-size:15px;margin-bottom:8px}
+.refs a{color:light-dark(#0b3d4a,#f2dc3d)}
+</style>
+</head>
+<body data-mode="experto">
+<header class="mast"><div class="w">
+ <a class="brand" href="./"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b3d4a"/><path d="M10 25a7 7 0 0 1 .8-14 9.5 9.5 0 0 1 17.8 3A6 6 0 0 1 28 25z" fill="#eaf7f4"/><path d="M21 22l-5 8h5l-2 6 8-10h-5l2-4z" fill="#f2dc3d"/></svg><span><b>Tormentas Perú</b><small>Boletín de lluvias, tormentas y El Niño</small></span></a>
+ <nav class="menu" id="menu" aria-label="Secciones">
+  <a href="./#mapa">Mapa</a><a href="./#zonas">Zonas</a><a href="./#departamentos">Alertas</a><a href="./#mar">El Niño y el mar</a><a href="./#aprende">Aprendizaje</a><a href="./#experto">Indicadores</a><a href="metodologia.html" class="on">Metodología</a>
+ </nav>
+ <div class="mright"><button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button></div>
+</div></header>
+
+<main class="w doc">
+ <nav class="toc" aria-label="Contenido">
+  <b>Contenido</b>
+  <a href="#ingredientes">1. Los ingredientes</a>
+  <a href="#indices">2. Índices y fórmulas</a>
+  <a href="#rayos">3. Potencial de rayos</a>
+  <a href="#costa">4. La costa y el umbral de 26 °C</a>
+  <a href="#andes">5. Sierra y selva</a>
+  <a href="#indice">6. Cómo se arma el riesgo</a>
+  <a href="#aprende">7. El modelo que aprende</a>
+  <a href="#mar">8. El mar y El Niño</a>
+  <a href="#limites">9. Límites</a>
+  <a href="#refs">10. Referencias</a>
+ </nav>
+ <article class="art">
+  <h1>Cómo calculamos el riesgo de tormentas</h1>
+  <p class="kick">Tormentas Perú combina pronósticos públicos del modelo GFS, observaciones del mar de IMARPE y NOAA, y un modelo estadístico propio que se corrige con lo que realmente pasa en 23 aeropuertos. Aquí está todo el método, con sus fórmulas y sus límites.</p>
+
+  <h2 id="ingredientes">1. Los ingredientes de una tormenta</h2>
+  <p>Una tormenta necesita cuatro cosas a la vez. Si falta una, no se forma, por fuerte que sea el resto:</p>
+  <table><thead><tr><th>Ingrediente</th><th>Qué mide</th><th>Variables</th></tr></thead><tbody>
+   <tr><td><b>Humedad</b></td><td>Vapor de agua en toda la columna de aire, no solo en el suelo.</td><td>Agua precipitable, humedad a 500 hPa</td></tr>
+   <tr><td><b>Inestabilidad</b></td><td>Cuánta energía gana una burbuja de aire al subir.</td><td>CAPE, Lifted Index, índice K</td></tr>
+   <tr><td><b>Tapa rota</b></td><td>Si la capa que frena las nubes (inversión, CIN) se debilita.</td><td>Inversión T850 − T950, CIN</td></tr>
+   <tr><td><b>Disparador</b></td><td>Algo que obligue al aire a subir.</td><td>Viento del este a 300 hPa, divergencia a 200 hPa, ascenso a 500 hPa</td></tr>
+  </tbody></table>
+
+  <h2 id="indices">2. Índices y fórmulas</h2>
+  <h3>CAPE (energía potencial convectiva disponible)</h3>
+  <p>Es el área entre la temperatura de una burbuja que sube y la del aire que la rodea, desde su nivel de convección libre (LFC) hasta su nivel de equilibrio (EL). La entrega GFS directamente.</p>
+  <div class="f">CAPE = g ∫<sub>LFC</sub><sup>EL</sup> (T<sub>v,burbuja</sub> − T<sub>v,ambiente</sub>) / T<sub>v,ambiente</sub> dz</div>
+  <h3>Lifted Index</h3>
+  <div class="f">LI = T<sub>500, ambiente</sub> − T<sub>500, burbuja elevada desde superficie</sub></div>
+  <p>Negativo significa inestable: menor de −2 ya favorece tormentas.</p>
+  <h3>Índice K</h3>
+  <p>Combina la caída de temperatura con la humedad en niveles medios. Funciona bien en el trópico porque premia la humedad a 700 hPa.</p>
+  <div class="f">K = (T<sub>850</sub> − T<sub>500</sub>) + Td<sub>850</sub> − (T<sub>700</sub> − Td<sub>700</sub>)</div>
+  <h3>Inversión térmica y CIN</h3>
+  <div class="f">Inversión = T<sub>850</sub> − T<sub>950</sub>   (positiva = tapa presente)</div>
+  <p>En la costa central la inversión suele estar entre 500 y 1500 m. Por eso Lima tiene neblina y garúa, pero rara vez tormentas. La CIN mide la energía que hay que vencer para atravesar esa tapa.</p>
+  <h3>Divergencia en altura</h3>
+  <p>Se calcula sobre la malla de viento de 200 hPa con diferencias centradas. Si el aire diverge arriba, abajo tiene que converger y subir.</p>
+  <div class="f">div = ∂u/∂x + ∂v/∂y ≈ (u<sub>E</sub> − u<sub>O</sub>) / (2R cosφ Δλ) + (v<sub>N</sub> − v<sub>S</sub>) / (2R Δφ)</div>
+
+  <h2 id="rayos">3. Potencial de rayos: CAPE × lluvia</h2>
+  <p>Los modelos de pronóstico no simulan rayos. Romps y colegas (2014) mostraron que el producto de la CAPE por la intensidad de la lluvia explica el 77 % de la variación diaria de los rayos nube-tierra en Estados Unidos. En 2018 comprobaron que reproduce el ciclo diario y la distribución de rayos sobre tierra firme, pero no el contraste tierra-océano.</p>
+  <div class="f">Potencial de rayos ∝ CAPE [J/kg] × P [mm/h]</div>
+  <div class="call"><b>Cómo lo usamos</b>Es la capa "Rayos" del mapa y una variable del modelo que aprende. Como no funciona bien sobre el mar, solo lo aplicamos en tierra.</div>
+
+  <h2 id="costa">4. La costa y el umbral de 26 °C</h2>
+  <p>La costa peruana es desértica porque su atmósfera es muy estable: el mar frío enfría el aire de abajo y la inversión lo encierra. Con El Niño eso cambia. Los estudios de Woodman (1999) y Takahashi (2004) en Piura encontraron que las lluvias fuertes aparecen cuando el mar cercano supera unos <b>26 °C</b>. Además, la lluvia de cada día depende de que algo dispare el ascenso: el flujo en niveles bajos y el empuje del aire contra las laderas de los Andes.</p>
+  <p>En los océanos tropicales, la convección profunda casi siempre aparece cuando el mar supera unos 27-27.5 °C (Graham y Barnett, 1987). Ese umbral no es suficiente por sí solo: también hace falta convergencia de viento en superficie. Trabajos recientes del IGP muestran que, por encima de unos 28 °C, la temperatura del mar sola deja de explicar la lluvia, y que los índices solo termodinámicos dan muchas falsas alarmas donde el aire desciende (Obregon-Yataco, 2026).</p>
+  <div class="call"><b>Nuestra combinación para la costa</b>Usamos la temperatura <i>absoluta</i> del mar (normal 25 °C → alerta 27.5 °C), no solo su anomalía. Al modelo que aprende le damos una variable nueva: "mar sobre 26 °C", acotada a 2.5 °C porque por encima el efecto se satura. Va junto con el ascenso a 500 hPa, para no confundir un mar caliente bajo aire que desciende con una tormenta real.</div>
+  <div class="f">mar_sobre_26 = min(max(TSM<sub>cercana</sub> − 26 °C, 0), 2.5)   (solo costa)</div>
+
+  <h2 id="andes">5. Sierra y selva</h2>
+  <p>En la sierra las tormentas de verano siguen un ciclo diario muy marcado, con el máximo por la tarde. Los extremos en la vertiente occidental del sur se asocian a flujos del este que, con el Alta de Bolivia en altura, llevan vapor de agua desde la Amazonía hacia el lado oeste de los Andes. Por eso el modelo incluye el viento del este a 300 hPa y una variable de "tarde en sierra y selva" (una campana centrada a las 4 p. m.).</p>
+  <div class="f">tarde = exp(−(h − 16)² / 18)   (h = hora local; 0 en la costa)</div>
+
+  <h2 id="indice">6. Cómo se arma el riesgo (0 a 100)</h2>
+  <p>Cada indicador se convierte en un puntaje entre 0 (normal para su región) y 1 (umbral de alerta). La región (costa, sierra o selva) se decide por la elevación del punto y su posición respecto a la cordillera. Cada ingrediente es el promedio de sus indicadores. Después:</p>
+  <div class="f">lluvia   = media_geo(humedad, tapa_rota, disparador) × f_mar<br>tormenta = media_geo(humedad, inestabilidad, tapa_rota, disparador) × f_mar<br>f_mar = 0.6 + 0.4·mar (costa) · 0.9 + 0.1·mar (sierra y selva)<br>riesgo = 100 × (0.4·lluvia + 0.6·tormenta)</div>
+  <p>Usamos la media geométrica porque castiga que falte un ingrediente: si la humedad es cero, no hay tormenta por mucha CAPE que haya.</p>
+
+  <h2 id="aprende">7. El modelo que aprende</h2>
+  <p>El índice de reglas es una hipótesis. Para ponerlo a prueba, en cada actualización el sistema hace lo siguiente:</p>
+  <ol>
+   <li>Guarda su pronóstico a 6 y 24 h para 23 aeropuertos, con 25 variables.</li>
+   <li>Cuando llega esa hora, lee los reportes METAR del aeropuerto y anota si llovió (RA, DZ, SH) o si hubo tormenta (TS, VCTS) en ±1.5 h.</li>
+   <li>Entrena una regresión logística con regularización L2, una para lluvia y otra para tormenta.</li>
+   <li>La evalúa con el 20 % más reciente de los casos, que no usó para entrenar, contra GFS, el índice de reglas y la climatología, usando el error de Brier.</li>
+   <li>Solo la usa en el mapa si le gana a GFS.</li>
+  </ol>
+  <div class="f">P(lluvia) = 1 / (1 + e<sup>−(w·x)</sup>)     Brier = (1/N) Σ (p<sub>i</sub> − o<sub>i</sub>)²</div>
+  <p>Las 25 variables incluyen las once de los ingredientes, la probabilidad y la lluvia de GFS, la región, el ciclo diario, el plazo y la anomalía de El Niño. A eso se suman cinco combinaciones físicas: potencial de rayos (CAPE × P), mar sobre 26 °C, ascenso a 500 hPa, humedad en columna × humedad en altura, y tarde en sierra y selva. Un antecedente peruano de este enfoque es el índice RAMI para la costa norte, que también usa regresión logística sobre niveles altos, medios y bajos.</p>
+
+  <h2 id="mar">8. El mar y El Niño</h2>
+  <p>Usamos tres fuentes:</p>
+  <ul>
+   <li><b>IMARPE</b>: temperatura y anomalía en 12 estaciones costeras, del Boletín Diario Oceanográfico.</li>
+   <li><b>NOAA OISST</b>: cuadrícula de 0.25° para isotermas y puntos calientes.</li>
+   <li><b>Copernicus Marine</b>: temperatura hasta 500 m de profundidad. La profundidad de la isoterma de 15 °C muestra qué tan hondo llegó el calor.</li>
+  </ul>
+  <p>El estado de El Niño se resume con la anomalía semanal de Niño 1+2 de NOAA, usando las categorías del índice costero (ICEN) de ENFEN. El ICEN oficial usa un promedio de 3 meses, así que esto es una lectura rápida, no el estado oficial.</p>
+
+  <h2 id="limites">9. Límites honestos</h2>
+  <ul>
+   <li>GFS tiene unos 25 km de resolución: no ve bien los valles andinos ni la neblina costera.</li>
+   <li>Los METAR solo verifican 23 puntos, todos aeropuertos. Para verificar todo el mapa haría falta lluvia por satélite (GPM IMERG) y rayos de GOES-GLM.</li>
+   <li>Los umbrales de los indicadores son un punto de partida razonable, no una calibración.</li>
+   <li>No es un aviso oficial: los avisos de SENAMHI e INDECI siempre mandan.</li>
+  </ul>
+
+  <h2 id="refs">10. Referencias</h2>
+  <ol class="refs">
+   <li>Romps, D. M., Seeley, J. T., Vollaro, D. y Molinari, J. (2014). Projected increase in lightning strikes in the United States due to global warming. <i>Science</i>, 346, 851-854. <a href="https://doi.org/10.1126/science.1259100">doi:10.1126/science.1259100</a></li>
+   <li>Romps, D. M. et al. (2018). CAPE times P explains lightning over land but not the land-ocean contrast. <i>Geophysical Research Letters</i>. <a href="https://doi.org/10.1029/2018GL080267">doi:10.1029/2018GL080267</a></li>
+   <li>Takahashi, K. (2004). The atmospheric circulation associated with extreme rainfall events in Piura, Peru, during the 1997-1998 and 2002 El Niño events. <i>Annales Geophysicae</i>, 22, 3917-3926. <a href="https://doi.org/10.5194/angeo-22-3917-2004">doi:10.5194/angeo-22-3917-2004</a></li>
+   <li>Woodman, R. (1999). Estudio sobre la relación entre la temperatura del mar y la lluvia en Piura, citado en Takahashi (2004).</li>
+   <li>Graham, N. E. y Barnett, T. P. (1987). Sea surface temperature, surface wind divergence, and convection over tropical oceans. <i>Science</i>, 238, 657-659.</li>
+   <li>Evans, J. L. y Webster, C. C. (2014). A variable sea surface temperature threshold for tropical convection. <i>Australian Meteorological and Oceanographic Journal</i>, 64(1).</li>
+   <li>Obregon-Yataco, J. (2026). Explaining monthly precipitation anomalies in northwestern South America by integrating vertical dynamics and energetics. Preprint, EGUsphere.</li>
+   <li>Índice RAMI para la lluvia en la costa norte del Perú (regresión logística). <i>Atmósfera</i>, 38. <a href="https://scielo.org.mx/pdf/atm/v38/0187-6236-atm-38-53349.pdf">PDF</a></li>
+   <li>IGP. Summertime precipitation extremes and the influence of atmospheric flows on the western slopes of the southern Andes of Peru. <a href="https://www.gob.pe/institucion/igp/informes-publicaciones/3712042-summertime-precipitation-extremes-and-the-influence-of-atmospheric-flows-on-the-western-slopes-of-the-southern-andes-of-peru">gob.pe</a></li>
+  </ol>
+ </article>
+</main>
+
+<footer class="foot"><div class="w">
+ <p class="warn"><strong>Esto no es un aviso oficial.</strong> Ante cualquier emergencia sigue los avisos de SENAMHI e INDECI. Emergencias: 116 (bomberos) y 105 (policía).</p>
+ <p id="credit">Tormentas Perú · Boletín independiente y educativo. <a href="./">Volver al boletín</a></p>
+</div></footer>
+<script>
+{const b=document.getElementById('burger'),m=document.getElementById('menu');b.addEventListener('click',()=>{const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)})}
+</script>
+</body>
+</html>

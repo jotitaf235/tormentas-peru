@@ -74,7 +74,7 @@ def region(la, lo, el):
 tsmN = lambda la: 17 + (la + 18.3) * 0.55
 T = {  # indicador: grupo, {region: (normal, alerta)}
     "anom": ("mar", {"costa": (0, 2), "sierra": (0, 2), "selva": (0, 2)}),
-    "tsm": ("mar", {"costa": "tsm"}),
+    "tsm": ("mar", {"costa": (25, 27.5)}),   # umbral de convección costera ~26 °C (Woodman 1999; Takahashi 2004)
     "pw": ("hum", {"costa": (18, 40), "sierra": (10, 22), "selva": (45, 60)}),
     "hr5": ("hum", {"costa": (30, 70), "sierra": (50, 80), "selva": (60, 85)}),
     "cape": ("ins", {"costa": (100, 1000), "sierra": (200, 1000), "selva": (1000, 2500)}),
@@ -94,8 +94,6 @@ def reglas(v, reg, la):
         x = v.get(k)
         if t is None or x is None:
             continue
-        if t == "tsm":
-            t = (tsmN(la), tsmN(la) + 2.5)
         s = min(max((x - t[0]) / (t[1] - t[0]), 0), 1)
         g.setdefault(grp, []).append(s)
     m = {k: (sum(a) / len(a)) for k, a in g.items()}
@@ -113,18 +111,28 @@ def reglas(v, reg, la):
 NOMBRES = ["intercepto", "CAPE", "Lifted Index", "CIN", "Agua precipitable", "Humedad 500 hPa", "Índice K",
            "Inversión", "Sin dato de inversión", "Viento 300 hPa", "Divergencia 200 hPa", "Sin dato de divergencia",
            "Prob. de lluvia GFS", "Lluvia GFS (log)", "Costa", "Sierra", "Hora (seno)", "Hora (coseno)",
-           "Plazo del pronóstico", "Mar caliente"]
+           "Plazo del pronóstico", "Mar caliente (Niño 1+2)",
+           "Potencial de rayos CAPE×P (log)", "Mar sobre 26 °C (costa)", "Ascenso en 500 hPa",
+           "Humedad en columna × en altura", "Tarde en sierra y selva"]
 
 
-def rasgos(v, reg, hora_local, lead_h, mar):
+def rasgos(v, reg, hora_local, lead_h, mar, tsm=None):
     z = lambda k, d=0.0: d if v.get(k) is None else v[k]
+    d16 = ((hora_local - 16 + 12) % 24) - 12            # horas desde las 4 p. m.
+    tarde = math.exp(-d16 ** 2 / 18) if reg != "costa" else 0.0
+    sstx = min(max((tsm - 26.0) if tsm is not None else 0.0, 0.0), 2.5) if reg == "costa" else 0.0
     return [1.0,
             z("cape") / 1000, z("li") / 5, z("cin") / 100, z("pw") / 30, z("hr5") / 50, z("k") / 20,
             z("inv") / 5, 1.0 if v.get("inv") is None else 0.0, z("u3") / 10, z("div") / 3,
             1.0 if v.get("div") is None else 0.0, z("pp") / 100, math.log1p(max(z("pr"), 0)),
             1.0 if reg == "costa" else 0.0, 1.0 if reg == "sierra" else 0.0,
             math.sin(2 * math.pi * hora_local / 24), math.cos(2 * math.pi * hora_local / 24),
-            lead_h / 24, mar]
+            lead_h / 24, mar,
+            math.log1p(max(z("cape"), 0) * max(z("pr"), 0) / 100),   # Romps et al. (2014)
+            sstx,                                                       # umbral ~26 °C
+            max(min(z("w5") / 5, 3), -3),                               # cm/s, positivo = ascenso
+            (z("pw") / 30) * (z("hr5") / 100),
+            tarde]
 
 
 def sigm(x):
@@ -237,6 +245,10 @@ def main():
         except Exception as e:
             print(f"Aviso: no se pudieron descargar METAR ({e})", file=sys.stderr)
     obs = [o for o in obs if o["t"] > ahora - 72 * 3600]
+
+    # pronósticos guardados con otra versión de las variables no se pueden mezclar
+    pend = [p for p in pend if len(p.get("x", [])) == len(NOMBRES)]
+    mu["rows"] = [r for r in mu["rows"] if len(r[3]) == len(NOMBRES)]
 
     # 2. verificar pendientes
     casos, quedan, verificados = [], [], 0
@@ -360,20 +372,21 @@ def main():
                 if not (l0 <= lh <= l1):
                     continue
                 v = {k: V[k][f][j] for k in V}
+                v.setdefault("w5", None)
                 v["anom"], v["tsm"] = anom, tsm
                 p_ll, p_ts = reglas(v, reg, pla)
                 hora_local = (datetime.fromtimestamp(tv, timezone.utc).hour - 5) % 24
                 mar = 0.0 if anom is None else max(min(anom / 3, 2), -1)
-                x = [round(z, 4) for z in rasgos(v, reg, hora_local, lead, mar)]
+                x = [round(z, 4) for z in rasgos(v, reg, hora_local, lead, mar, tsm)]
                 key = (icao, h, lead)
                 if key in ya:
                     continue
                 e = {"st": icao, "valid": h, "lead": lead, "x": x, "p_regla_ll": round(p_ll, 3),
                      "p_regla_ts": round(p_ts, 3), "p_gfs": v.get("pp") if v.get("pp") is not None else 0,
-                     "v": {k: v[k] for k in ("cape", "li", "cin", "pw", "hr5", "k", "inv", "u3", "div", "pp", "pr")}}
+                     "v": {k: v.get(k) for k in ("cape", "li", "cin", "pw", "hr5", "k", "inv", "u3", "div", "pp", "pr", "w5")}}
                 for clave, campo in (("lluvia", "p_mod_ll"), ("tormenta", "p_mod_ts")):
                     w = modelos[clave].get("w")
-                    e[campo] = round(float(sigm(np.dot(w, x))), 3) if w else None
+                    e[campo] = round(float(sigm(np.dot(w, x))), 3) if w and len(w) == len(x) else None
                 quedan.append(e)
                 ya.add(key)
                 nuevos += 1
