@@ -575,8 +575,10 @@ function heroAnim(){
 // ---------- carga y actualización ----------
 function freshness(){
  if(!D)return;const g=new Date(D.meta.generado);const mins=Math.round((Date.now()-g)/60000);
- const old=mins>180;$('live').classList.toggle('old',old);
- $('upd').textContent=isNaN(mins)?'Datos cargados':old?`Datos de hace ${Math.round(mins/60)} h: revisa la actualización`:`Actualizado hace ${mins<60?mins+' min':Math.round(mins/60)+' h'}`;
+ const old=mins>480;$('live').classList.toggle('old',old);
+ const hh=g.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
+ $('upd').textContent=isNaN(mins)?'Datos cargados':old?`Pronóstico de hace ${Math.round(mins/60)} h: actualización atrasada`:`Pronóstico de las ${hh} · se renueva cada 6 h`;
+ $('upd').title='El modelo GFS publica una corrida nueva cada 6 h; el mar y las observaciones se revisan más seguido.';
 }
 function startFrame(){const now=Date.now();let i=0;D.meta.horas.forEach((h,k)=>{if(new Date(h)<=now)i=k});return i}
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
