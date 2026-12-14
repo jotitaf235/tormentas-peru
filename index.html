@@ -403,7 +403,7 @@ riesgo   = 100 × (0.4 × lluvia + 0.6 × tormenta)
 </section>
 <footer class="foot"><div class="w">
  <p><strong>Esto no es un aviso oficial.</strong> Es una herramienta educativa basada en un modelo global, que maneja mal el relieve andino y la neblina costera. Ante cualquier emergencia sigue los avisos de <a href="https://www.senamhi.gob.pe">SENAMHI</a> e INDECI; emergencias: 116 (bomberos) y 105 (policía).</p>
- <p id="credit">Datos: GFS (NOAA) vía Open-Meteo (CC BY 4.0) · Mar: Open-Meteo Marine · El Niño: NOAA CPC · Límites: INEI (vía peru-geojson) · Mapa base: © OpenStreetMap, © CARTO.</p>
+ <p id="credit">Datos: GFS (NOAA) vía Open-Meteo (CC BY 4.0) · Mar: Open-Meteo Marine · El Niño: NOAA CPC · Límites: INEI (vía peru-geojson) · Mapa base: © Esri, © OpenStreetMap.</p>
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -521,7 +521,7 @@ const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:4,maxZo
 L.control.zoom({position:'topright'}).addTo(map);
 map.createPane('field').style.zIndex=350;map.createPane('lines').style.zIndex=420;map.getPane('lines').style.pointerEvents='none';
 let tilesOk=false,tileErr=0,fallback=null;
-const base=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
+const base=L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${dark()?'World_Dark_Gray_Base':'World_Light_Gray_Base'}/MapServer/tile/{z}/{y}/{x}`,{maxZoom:16,attribution:'Mapa base © Esri, HERE, Garmin, © OpenStreetMap'}).addTo(map);
 base.on('tileload',()=>{tilesOk=true;if(fallback){map.removeLayer(fallback);fallback=null}});
 base.on('tileerror',()=>{tileErr++;if(!tilesOk&&tileErr>2&&!fallback&&window.__PAISES){fallback=L.geoJSON(window.__PAISES,{pane:'tilePane',style:{color:'#9fb4b8',weight:1,fillColor:dark()?'#16323a':'#eef2f1',fillOpacity:1},interactive:false}).addTo(map)}});
 let field=null,seaG=L.layerGroup().addTo(map),depL=null,selM=null;
