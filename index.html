@@ -3,189 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tormentas Perú</title>
-<meta name="claude:search" content="Mapa público e interactivo de lluvias y tormentas para todo el Perú, actualizado cada hora con el modelo GFS. Se elige una capa (riesgo, lluvia prevista, tormentas y rayos o temperatura del mar), se mueve una línea de tiempo de 48 horas, se busca una ciudad y se ven alertas por departamento. Tiene un modo experto con once indicadores atmosféricos y explica de dónde salen los datos y cómo montar la actualización automática.">
-<meta name="description" content="Mapa interactivo de lluvias y tormentas en el Perú, actualizado cada hora.">
+<title>Monitor El Niño Perú: lluvias, tormentas y mar en tiempo real</title>
+<meta name="claude:search" content="Portada del Monitor El Niño Perú, un sitio de seguimiento independiente de El Niño costero, las lluvias y las tormentas del Perú: estado de El Niño, anomalía del mar de IMARPE y NOAA, resumen del día por regiones y accesos al mapa en vivo, el pronóstico por zonas, el mar en profundidad y el modelo que aprende.">
+<meta name="description" content="Portada del Monitor El Niño Perú, un sitio de seguimiento independiente de El Niño costero, las lluvias y las tormentas del Perú: estado de El Niño, anomal">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/estilos.css?v=202612141750">
+<link rel="stylesheet" href="assets/estilos.css?v=202612141754">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
-
-<header class="mast" id="inicio"><div class="w">
- <a class="brand" href="./"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b3d4a"/><path d="M10 25a7 7 0 0 1 .8-14 9.5 9.5 0 0 1 17.8 3A6 6 0 0 1 28 25z" fill="#eaf7f4"/><path d="M21 22l-5 8h5l-2 6 8-10h-5l2-4z" fill="#f2dc3d"/></svg><span><b>Tormentas Perú</b><small>Boletín de lluvias, tormentas y El Niño</small></span></a>
- <nav class="menu" id="menu" aria-label="Secciones">
-  <a href="#mapa">Mapa</a><a href="#zonas">Zonas</a><a href="#departamentos">Alertas</a><a href="#mar">El Niño y el mar</a><a href="#aprende" class="exp">Aprendizaje</a><a href="#experto" class="exp">Indicadores</a><a href="metodologia.html">Metodología</a>
- </nav>
- <div class="mright">
-  <div class="live" id="live"><i></i><span id="upd">Cargando…</span></div>
-  <div class="mode" role="group" aria-label="Tipo de lectura"><button data-m="publico" aria-pressed="true">Para todos</button><button data-m="experto" aria-pressed="false">Experto</button></div>
-  <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+<body data-page="inicio" data-mode="experto">
+<div id="site-nav"></div>
+<script src="assets/layout.js?v=202612141754"></script>
+<section class="cover">
+ <canvas id="heroCv" aria-hidden="true"></canvas>
+ <div class="w cover-in">
+  <div class="cover-txt">
+   <p class="ed" id="edicion">Cargando datos…</p>
+   <span class="pill"><i></i><span id="nState">El Niño costero</span></span>
+   <h1 id="cTitle">El Niño costero, las lluvias y las tormentas del Perú, en un solo lugar</h1>
+   <p id="cSub">Temperatura del mar de IMARPE y NOAA, pronóstico hora por hora para todo el país y un modelo que aprende de sus errores.</p>
+   <div class="ctas"><a class="cta" href="mapa.html">Ver el mapa en vivo</a><a class="cta2" href="pronostico.html">Pronóstico por zonas</a></div>
+  </div>
  </div>
-</div></header>
-<section class="lede"><div class="w">
- <p class="ed" id="edicion">Edición en curso</p>
- <h1 id="headline">Lluvias y tormentas en todo el Perú, hora por hora</h1>
- <p id="sub">Pronóstico de las próximas 48 horas. Toca cualquier punto del país o busca tu ciudad.</p>
+ <p class="cover-note" id="cNote"></p>
+</section>
+<section class="kstrip"><div class="w kf2">
+ <a href="nino.html"><small>Región Niño 1+2 (NOAA)</small><b id="kN">—</b><em id="kNs"></em></a>
+ <a href="nino.html"><small>Mayor anomalía en la costa (IMARPE)</small><b id="kM">—</b><em id="kMs"></em></a>
+ <a href="nino.html"><small>Mar en el Callao (IMARPE)</small><b id="kC">—</b><em id="kCs"></em></a>
+ <a href="pronostico.html"><small>Departamentos con riesgo alto en 48 h</small><b id="kD">—</b><em id="kDs"></em></a>
 </div></section>
-<section class="nband" aria-label="Estado de El Niño costero"><div class="w">
- <div class="st"><small>El Niño costero</small><b id="nState">—</b><span id="nNote">Anomalía de la temperatura del mar</span></div>
- <div class="kf">
-  <div><small>Región Niño 1+2 (NOAA)</small><b id="kN">—</b><em id="kNs"></em></div>
-  <div><small>Mayor anomalía en la costa (IMARPE)</small><b id="kM">—</b><em id="kMs"></em></div>
-  <div><small>Mar en el Callao (IMARPE)</small><b id="kC">—</b><em id="kCs"></em></div>
-  <div><small>Departamentos con riesgo alto en 48 h</small><b id="kD">—</b><em id="kDs"></em></div>
+<section class="w today">
+ <div class="sech"><h2>Hoy en el Perú</h2><a href="pronostico.html">Ver todas las zonas →</a></div>
+ <div class="hoy" id="hoy"></div>
+</section>
+<section class="explore"><div class="w">
+ <div class="sech"><h2>Explora el monitor</h2></div>
+ <div class="xgrid">
+  <a class="xc big" href="mapa.html"><svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="110" rx="12" fill="#0b3d4a"/><path d="M40 18l18 6 10 14 14 4 8 18 16 10-6 20-20 6-12-12-18-6-6-18-10-12z" fill="#f08a24" opacity=".85"/><path d="M64 34l14 6 6 14-8 12-14-6z" fill="#e0412f"/><circle cx="70" cy="50" r="4" fill="#f2dc3d"/><rect x="14" y="92" width="132" height="6" rx="3" fill="#ffffff30"/><rect x="14" y="92" width="58" height="6" rx="3" fill="#f2dc3d"/></svg><b>Mapa en vivo</b><span>Riesgo, lluvia, rayos y mar, hora por hora durante 48 horas.</span></a>
+  <a class="xc" href="pronostico.html"><svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="110" rx="12" fill="#eaf3f4"/><g transform="translate(18 26)"><path d="M10 34a10 10 0 0 1 1-20 13 13 0 0 1 25 4 8 8 0 0 1 1 16z" fill="#7d93a0"/><path d="M24 30l-7 12h6l-3 9 10-14h-6l3-7z" fill="#f2b632"/></g><g transform="translate(80 30)"><circle cx="22" cy="20" r="11" fill="#f2b632"/><path d="M14 44a9 9 0 0 1 1-18 12 12 0 0 1 23 3 7 7 0 0 1 1 15z" fill="#b8c7cc"/></g></svg><b>Pronóstico por zonas</b><span>Costa, sierra y selva, de norte a sur, hoy y mañana.</span></a>
+  <a class="xc" href="nino.html"><svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="110" rx="12" fill="#6d0f23"/><path d="M0 70c20 0 20-10 40-10s20 10 40 10 20-10 40-10 20 10 40 10v40H0z" fill="#c8361f"/><path d="M0 84c20 0 20-8 40-8s20 8 40 8 20-8 40-8 20 8 40 8" stroke="#f2a25c" stroke-width="3" fill="none"/><text x="80" y="46" text-anchor="middle" font-family="Public Sans,sans-serif" font-weight="800" font-size="26" fill="#fff">+10 °C</text></svg><b>El Niño y el mar</b><span>Estaciones de IMARPE, puntos calientes y el mar hasta 500 m.</span></a>
+  <a class="xc" href="aprendizaje.html"><svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="110" rx="12" fill="#eaf3f4"/><path d="M20 90 L60 60 L90 72 L140 24" stroke="#0b3d4a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="140" cy="24" r="7" fill="#2fae7a"/><path d="M20 90 L60 78 L90 84 L140 70" stroke="#2f7fe0" stroke-width="3" stroke-dasharray="6 5" fill="none"/></svg><b>El modelo que aprende</b><span>Cada pronóstico se compara con lo que pasó en 23 aeropuertos.</span></a>
+  <a class="xc" href="metodologia.html"><svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="110" rx="12" fill="#0b3d4a"/><text x="20" y="48" font-family="Newsreader,serif" font-size="22" fill="#f2dc3d">CAPE × P</text><text x="20" y="80" font-family="Newsreader,serif" font-size="18" fill="#eaf7f4">TSM &gt; 26 °C</text></svg><b>Metodología</b><span>Ingredientes, fórmulas, fuentes y límites, explicados.</span></a>
  </div>
 </div></section>
-
-<section class="w hero" id="mapa">
- <div class="mapwrap">
-  <div id="map" aria-label="Mapa del Perú"></div>
-  <div class="ov t"><div class="pills" id="pills" role="group" aria-label="Capa del mapa"></div></div>
-  <div class="ov b">
-   <div class="leg" id="leg"></div>
-   <div class="timebar"><button id="play" aria-label="Reproducir las próximas 48 horas"><svg width="18" height="18" viewBox="0 0 18 18" id="playI"><path d="M4 2l12 7-12 7z" fill="currentColor"/></svg></button><input type="range" id="time" min="0" max="15" value="0" aria-label="Hora del pronóstico"><output id="tlabel">—</output><button id="now" class="nowb" aria-label="Volver a la hora actual">Ahora</button></div>
-  </div>
-  <div id="maperr"></div>
- </div>
- <aside class="place" id="place" aria-live="polite">
-  <div class="find">
-   <input id="q" list="clist" placeholder="Busca tu ciudad" aria-label="Buscar ciudad" autocomplete="off">
-   <datalist id="clist"></datalist>
-   <button class="btn" id="geo">Cerca de mí</button>
-  </div>
-  <div id="pbody"><p class="lead">Cargando…</p></div>
- </aside>
+<section class="w diag">
+ <div class="sech"><h2>Lo que dice el mar hoy</h2><a href="nino.html">Ver El Niño y el mar →</a></div>
+ <div id="sQ"></div>
 </section>
-
-<section class="w zones2" id="zonas">
- <div class="zhead"><div><h2>Pronóstico por zonas</h2><p class="lead" style="margin:0">Lo más probable en cada zona del país, con el peor momento del día.</p></div><div class="seg" id="zDay" role="group" aria-label="Día"></div></div>
- <div class="zgrid" id="zG"></div>
-</section>
-
-<section class="deps" id="departamentos">
- <div class="w">
-  <h2 id="depsT">Alertas por departamento</h2>
-  <p class="lead">El valor más alto de riesgo que se espera en cada departamento durante las próximas 48 horas, y cuándo. Toca uno para verlo en el mapa.</p>
-  <div class="dg" id="dg"></div>
- </div>
-</section>
-
-
-<section class="sea" id="mar">
- <div class="w">
-  <h2 id="sT">El mar frente al Perú</h2>
-  <p class="lead">Temperatura del agua en las estaciones costeras de IMARPE, la fuente oficial del Perú, y su diferencia con lo normal para esta fecha (promedio 1991-2020). En el mapa, la capa "Mar" dibuja las isotermas, que son líneas de igual temperatura, y marca los puntos calientes.</p>
-  <div class="sgrid">
-   <div><div class="sbars" id="sB"></div><p style="font-size:13px;color:#9fc5c0;margin:8px 0 0" id="sF"></p></div>
-   <div><div id="sQ"></div><button class="btn" id="sMap">Ver temperatura en el mapa</button><button class="btn" id="sMapA" hidden>Ver anomalía en el mapa</button>
-    <div class="deep"><strong>¿Y bajo la superficie?</strong> El calor de El Niño también se mide en profundidad, por ejemplo en qué tan hondo está el agua de 15 °C. IMARPE lo mide en cruceros y con boyas, pero lo publica en gráficos, no como datos descargables. El siguiente paso posible es sumar el modelo oceánico de Copernicus Marine, que da la temperatura por niveles hasta 500 m y requiere una cuenta gratuita.</div>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="how" id="como">
- <div class="w">
-  <h2>Cómo sabe el mapa si va a llover</h2>
-  <p class="lead">Una tormenta necesita cuatro ingredientes al mismo tiempo. El mapa revisa cada uno en cada punto del país y los compara con lo normal para esa región: costa, sierra o selva.</p>
-  <div class="ing4">
-   <div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 6c-6 9-10 14-10 20a10 10 0 0 0 20 0c0-6-4-11-10-20z" fill="#2f7fe0"/></svg><h3>Humedad</h3><p>Vapor de agua en el aire. Sin él no hay nube que crezca.</p></div>
-   <div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 38V10M12 20l10-10 10 10" stroke="#f08a24" stroke-width="5" fill="none" stroke-linecap="round"/></svg><h3>Inestabilidad</h3><p>Qué tan fácil sube el aire por sí solo. Es lo que convierte la lluvia en tormenta con rayos.</p></div>
-   <div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="14" width="32" height="6" rx="3" fill="#4a6670"/><path d="M14 34c2-6 6-10 8-14M30 34c-2-6-6-10-8-14" stroke="#2fae7a" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Tapa rota</h3><p>En Lima una capa de aire tibio funciona como tapa y frena las nubes. Si se rompe, pueden crecer.</p></div>
-   <div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 16h22a5 5 0 1 0-5-5M6 26h30a5 5 0 1 1-5 5" stroke="#173b6c" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h3>Disparador</h3><p>Viento en altura que empuja el aire hacia arriba y trae humedad de la Amazonía.</p></div>
-  </div>
-  <div class="nino exp">
-   <div><h2>El Niño costero</h2><div class="big" id="nBig">—</div><p class="lead" id="nTxt"></p></div>
-   <div>
-    <div class="npin"><i id="nPin"></i></div>
-    <div class="nsc"><span style="flex:1.4;background:#8fc8e8">Frío</span><span style="flex:1.4;background:#d9e4e6">Neutro</span><span style="flex:.6;background:#f7e08a">Débil</span><span style="flex:.7;background:var(--y)">Mod.</span><span style="flex:1.3;background:var(--o)">Fuerte</span><span style="flex:2;background:var(--r);color:#fff">Extraordinario</span></div>
-    <div class="ntk"><span style="left:18.9%">−1.0</span><span style="left:37.8%">+0.4</span><span style="left:45.9%">+1.0</span><span style="left:55.4%">+1.7</span><span style="left:72.9%">+3.0</span></div>
-    <p style="font-size:14px;color:var(--mut)">Anomalía semanal de la temperatura del mar en la región Niño 1+2, frente a Perú y Ecuador, con las categorías del ICEN de ENFEN. El ICEN oficial usa un promedio de 3 meses: esto es una lectura rápida, no el estado oficial.</p>
-   </div>
-  </div>
- </div>
-</section>
-<section class="learn exp" id="aprende">
- <div class="w">
-  <h2 id="lT">Lo que el sistema está aprendiendo</h2>
-  <p class="lead">Cada pronóstico para 23 aeropuertos se guarda y, cuando llega la hora, se compara con lo que reportaron sus observaciones METAR. Con esos aciertos y errores se entrena un modelo propio, que solo se usa si le gana al modelo GFS en casos que no vio. No usa avisos oficiales como entrada.</p>
-  <div class="lstat" id="lS"></div>
-  <div class="lgrid">
-   <div class="lcard"><h3>¿Quién acierta más?</h3><p class="m">Error de Brier en casos recientes que el modelo no vio al entrenar. Más corto es mejor.</p><div id="lB"></div></div>
-   <div class="lcard rel"><h3>¿Sus probabilidades son honestas?</h3><p class="m">Si dice 30%, debería llover cerca de 3 de cada 10 veces. Los puntos sobre la diagonal son perfectos.</p><div id="lR"></div></div>
-   <div class="lcard"><h3>Qué pesa más para la lluvia</h3><p class="m">Peso que el modelo aprendió para cada variable. A la derecha sube la probabilidad, a la izquierda la baja.</p><div id="lW"></div></div>
-   <div class="lcard hist"><h3>Error día a día</h3><p class="m">Verificación en vivo con las probabilidades emitidas antes de saber el resultado.</p><div id="lH"></div></div>
-  </div>
-  <div class="lgrid" style="margin-top:18px">
-   <div class="lcard"><h3>Últimos casos verificados</h3><p class="m">Los que más se equivocaron en la última revisión.</p><div class="scroll" id="lC"></div></div>
-   <div class="lcard"><h3>Bitácora de errores</h3><p class="m">Notas que escribe Claude en cada actualización al revisar por qué falló.</p><ul class="notes" id="lN"></ul></div>
-  </div>
-  <div class="lcard" style="margin-top:18px"><h3>Aeropuertos de verificación, últimos 7 días</h3><p class="m">Acierto: dijo 50% o más y llovió. Falsa alarma: lo dijo y no llovió. Fallo: no lo dijo y llovió.</p><div class="scroll"><table class="stack" id="lE"></table></div></div>
- </div>
-</section>
-<section class="deep2 exp" id="profundidad">
- <div class="w">
-  <h2 id="pT">El mar por dentro: temperatura hasta 500 m</h2>
-  <p class="lead">Con El Niño el agua caliente no solo cubre la superficie, también se hace más gruesa. Un buen termómetro es la isoterma de 15 °C, es decir, a qué profundidad está el agua de 15 °C: cuanto más honda, más fuerte el calentamiento. Datos del modelo oceánico de Copernicus Marine, que asimila boyas Argo y satélites.</p>
-  <div id="pBody"></div>
- </div>
-</section>
-
-
-<section class="exp" id="experto">
- <div class="w">
-  <details id="expD" open>
-   <summary>Modo experto: los 11 indicadores</summary>
-   <p class="lead">Cada indicador vale 0 en su valor normal para la región y 1 en su umbral de alerta. Elige uno para pintarlo en el mapa; el detalle técnico de cada punto aparece en la tarjeta del lugar.</p>
-   <label for="lay" style="display:block;font-weight:600">Capa experta</label>
-   <select id="lay"></select>
-   <div class="scroll"><table id="thrT"></table></div>
-<pre>lluvia   = media_geo(humedad, tapa_rota, disparador) × fm
-tormenta = media_geo(humedad, inestabilidad, tapa_rota, disparador) × fm
-fm costa = 0.6 + 0.4 × mar      fm sierra/selva = 0.9 + 0.1 × mar
-riesgo   = 100 × (0.4 × lluvia + 0.6 × tormenta)
-0–25 bajo · 25–50 moderado · 50–75 alto · 75+ muy alto</pre>
-  </details>
- </div>
-</section>
-
-<section class="data exp">
- <div class="w">
-  <h2>De dónde salen los datos</h2>
-  <p class="lead">Nada se inventa ni se dibuja a mano: cada hora un programa descarga el pronóstico más reciente de fuentes públicas, calcula los indicadores y publica el archivo que lee este mapa.</p>
-  <div class="flow">
-   <div><b>Modelo GFS</b><small>NOAA, EE. UU. Simula la atmósfera de todo el planeta 4 veces al día.</small></div>
-   <div><b>Open-Meteo</b><small>API gratuita que entrega GFS por coordenada y por nivel de altura.</small></div>
-   <div><b>GitHub Actions</b><small>Cada hora corre <code>actualizar_datos.py</code> sobre 423 puntos del Perú.</small></div>
-   <div><b>latest.json</b><small>48 horas de pronóstico cada 3 h, más el mar y El Niño.</small></div>
-   <div><b>Este mapa</b><small>Lee el archivo, calcula el riesgo y aplica el modelo aprendido.</small></div>
-  </div>
-  <table class="stack"><thead><tr><th>Fuente</th><th>Qué aporta</th><th>Uso</th><th>Enlace</th></tr></thead><tbody id="srcT"></tbody></table>
-  <h2 style="margin-top:30px">Monta tu propia versión, gratis</h2>
-  <ol class="steps">
-   <li><span>Crea una cuenta en GitHub y un repositorio público, por ejemplo <code>tormentas-peru</code>.</span></li>
-   <li><span>Sube los archivos del proyecto: <code>index.html</code>, la carpeta <code>data/</code>, <code>scripts/actualizar_datos.py</code> y <code>.github/workflows/actualizar.yml</code>.</span></li>
-   <li><span>En Settings → Pages, elige "Deploy from a branch", rama <code>main</code>, carpeta raíz. Tu mapa queda en <code>tu-usuario.github.io/tormentas-peru</code>.</span></li>
-   <li><span>En la pestaña Actions, abre "Actualizar datos" y pulsa "Run workflow" para la primera carga. Desde ahí corre solo cada hora.</span></li>
-   <li><span>El mapa abierto se recarga solo cada 10 minutos y avisa si los datos tienen más de 3 horas.</span></li>
-  </ol>
- </div>
-</section>
-<footer class="foot"><div class="w">
- <div class="fcols">
-  <div><b class="fb">Tormentas Perú</b><p>Boletín independiente y educativo de lluvias, tormentas y El Niño costero, con datos públicos y un modelo que aprende de sus errores.</p></div>
-  <div><b>Secciones</b><a href="#mapa">Mapa</a><a href="#zonas">Pronóstico por zonas</a><a href="#departamentos">Alertas por departamento</a><a href="#mar">El Niño y el mar</a></div>
-  <div><b>Para expertos</b><a href="#experto" data-goexp>Indicadores y umbrales</a><a href="#aprende" data-goexp>Aprendizaje del modelo</a><a href="#profundidad" data-goexp>El mar por dentro</a><a href="metodologia.html">Metodología y fórmulas</a></div>
-  <div><b>Fuentes oficiales</b><a href="https://www.senamhi.gob.pe">SENAMHI</a><a href="https://www.gob.pe/enfen">ENFEN</a><a href="https://www.imarpe.gob.pe">IMARPE</a><a href="https://www.igp.gob.pe">IGP</a></div>
- </div>
- <p class="warn"><strong>Esto no es un aviso oficial.</strong> Ante cualquier emergencia sigue los avisos de SENAMHI e INDECI. Emergencias: 116 (bomberos) y 105 (policía).</p>
- <p id="credit">Datos: GFS (NOAA) vía Open-Meteo (CC BY 4.0) · Mar: IMARPE, NOAA OISST, Copernicus Marine · El Niño: NOAA CPC · Observaciones: METAR (aviationweather.gov) · Límites: INEI · Mapa base: © Esri, © OpenStreetMap.</p>
-</div></footer>
-
+<div id="site-foot"></div>
+<script src="assets/layout.js?v=202612141754" data-foot></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="assets/app.js?v=202612141750"></script>
+<script src="assets/app.js?v=202612141754"></script>
 </body>
 </html>

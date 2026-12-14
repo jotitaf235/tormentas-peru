@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aprendizaje e indicadores · Monitor El Niño Perú</title>
+<meta name="claude:search" content="Cómo aprende el modelo propio comparando sus pronósticos con observaciones METAR de 23 aeropuertos: error frente a GFS, fiabilidad, pesos de cada variable, bitácora de errores, indicadores y umbrales por región, y fuentes de datos.">
+<meta name="description" content="Cómo aprende el modelo propio comparando sus pronósticos con observaciones METAR de 23 aeropuertos: error frente a GFS, fiabilidad, pesos de cada variable,">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilos.css?v=202612141754">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-page="aprendizaje" data-mode="experto">
+<div id="site-nav"></div>
+<script src="assets/layout.js?v=202612141754"></script>
+<section class="ph"><div class="w"><h1>Aprendizaje e indicadores</h1><p>Cómo se pone a prueba el pronóstico: cada predicción se compara con lo que realmente pasó, y el modelo se corrige con sus errores.</p></div></section>
+<section class="learn exp" id="aprende">
+ <div class="w">
+  <h2 id="lT">Lo que el sistema está aprendiendo</h2>
+  <p class="lead">Cada pronóstico para 23 aeropuertos se guarda y, cuando llega la hora, se compara con lo que reportaron sus observaciones METAR. Con esos aciertos y errores se entrena un modelo propio, que solo se usa si le gana al modelo GFS en casos que no vio. No usa avisos oficiales como entrada.</p>
+  <div class="lstat" id="lS"></div>
+  <div class="lgrid">
+   <div class="lcard"><h3>¿Quién acierta más?</h3><p class="m">Error de Brier en casos recientes que el modelo no vio al entrenar. Más corto es mejor.</p><div id="lB"></div></div>
+   <div class="lcard rel"><h3>¿Sus probabilidades son honestas?</h3><p class="m">Si dice 30%, debería llover cerca de 3 de cada 10 veces. Los puntos sobre la diagonal son perfectos.</p><div id="lR"></div></div>
+   <div class="lcard"><h3>Qué pesa más para la lluvia</h3><p class="m">Peso que el modelo aprendió para cada variable. A la derecha sube la probabilidad, a la izquierda la baja.</p><div id="lW"></div></div>
+   <div class="lcard hist"><h3>Error día a día</h3><p class="m">Verificación en vivo con las probabilidades emitidas antes de saber el resultado.</p><div id="lH"></div></div>
+  </div>
+  <div class="lgrid" style="margin-top:18px">
+   <div class="lcard"><h3>Últimos casos verificados</h3><p class="m">Los que más se equivocaron en la última revisión.</p><div class="scroll" id="lC"></div></div>
+   <div class="lcard"><h3>Bitácora de errores</h3><p class="m">Notas que escribe Claude en cada actualización al revisar por qué falló.</p><ul class="notes" id="lN"></ul></div>
+  </div>
+  <div class="lcard" style="margin-top:18px"><h3>Aeropuertos de verificación, últimos 7 días</h3><p class="m">Acierto: dijo 50% o más y llovió. Falsa alarma: lo dijo y no llovió. Fallo: no lo dijo y llovió.</p><div class="scroll"><table class="stack" id="lE"></table></div></div>
+ </div>
+</section>
+<section class="exp" id="experto">
+ <div class="w">
+  <details id="expD" open>
+   <summary>Modo experto: los 11 indicadores</summary>
+   <p class="lead">Cada indicador vale 0 en su valor normal para la región y 1 en su umbral de alerta. Elige uno para pintarlo en el mapa; el detalle técnico de cada punto aparece en la tarjeta del lugar.</p>
+   <label for="lay" style="display:block;font-weight:600">Capa experta</label>
+   <select id="lay"></select>
+   <div class="scroll"><table id="thrT"></table></div>
+<pre>lluvia   = media_geo(humedad, tapa_rota, disparador) × fm
+tormenta = media_geo(humedad, inestabilidad, tapa_rota, disparador) × fm
+fm costa = 0.6 + 0.4 × mar      fm sierra/selva = 0.9 + 0.1 × mar
+riesgo   = 100 × (0.4 × lluvia + 0.6 × tormenta)
+0–25 bajo · 25–50 moderado · 50–75 alto · 75+ muy alto</pre>
+  </details>
+ </div>
+</section>
+<section class="data exp" id="fuentes">
+ <div class="w">
+  <h2>De dónde salen los datos</h2>
+  <p class="lead">Nada se inventa ni se dibuja a mano: cada hora un programa descarga el pronóstico más reciente de fuentes públicas, calcula los indicadores y publica el archivo que lee este mapa.</p>
+  <div class="flow">
+   <div><b>Modelo GFS</b><small>NOAA, EE. UU. Simula la atmósfera de todo el planeta 4 veces al día.</small></div>
+   <div><b>Open-Meteo</b><small>API gratuita que entrega GFS por coordenada y por nivel de altura.</small></div>
+   <div><b>GitHub Actions</b><small>Cada hora corre <code>actualizar_datos.py</code> sobre 423 puntos del Perú.</small></div>
+   <div><b>latest.json</b><small>48 horas de pronóstico cada 3 h, más el mar y El Niño.</small></div>
+   <div><b>Este mapa</b><small>Lee el archivo, calcula el riesgo y aplica el modelo aprendido.</small></div>
+  </div>
+  <table class="stack"><thead><tr><th>Fuente</th><th>Qué aporta</th><th>Uso</th><th>Enlace</th></tr></thead><tbody id="srcT"></tbody></table>
+  <h2 style="margin-top:30px">Monta tu propia versión, gratis</h2>
+  <ol class="steps">
+   <li><span>Crea una cuenta en GitHub y un repositorio público, por ejemplo <code>tormentas-peru</code>.</span></li>
+   <li><span>Sube los archivos del proyecto: <code>index.html</code>, la carpeta <code>data/</code>, <code>scripts/actualizar_datos.py</code> y <code>.github/workflows/actualizar.yml</code>.</span></li>
+   <li><span>En Settings → Pages, elige "Deploy from a branch", rama <code>main</code>, carpeta raíz. Tu mapa queda en <code>tu-usuario.github.io/tormentas-peru</code>.</span></li>
+   <li><span>En la pestaña Actions, abre "Actualizar datos" y pulsa "Run workflow" para la primera carga. Desde ahí corre solo cada hora.</span></li>
+   <li><span>El mapa abierto se recarga solo cada 10 minutos y avisa si los datos tienen más de 3 horas.</span></li>
+  </ol>
+ </div>
+</section>
+<div id="site-foot"></div>
+<script src="assets/layout.js?v=202612141754" data-foot></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/app.js?v=202612141754"></script>
+</body>
+</html>

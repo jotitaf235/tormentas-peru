@@ -1,5 +1,8 @@
 {
-const $=id=>document.getElementById(id);
+const GHOST={};
+// En páginas que no tienen un elemento, se usa uno invisible para que el código compartido no falle.
+const $=id=>document.getElementById(id)||(GHOST[id]||=document.createElement('div'));
+if(!document.getElementById('map')){const d=document.createElement('div');d.id='map';d.style.cssText='position:absolute;left:-9999px;top:0;width:320px;height:320px';document.body.appendChild(d)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
@@ -304,6 +307,7 @@ function depsRender(){
 }
 $('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=DEPS.find(x=>x.n===b.dataset.d);if(!d)return;
  let best={v:-1,f:0,j:d.pts[0]};FR.forEach((F,f)=>{for(const j of d.pts)if(F.idx[j]>best.v)best={v:F.idx[j],f,j}});
+ if(!ENMAPA)return irAlMapa(PTS[best.j].la,PTS[best.j].lo,best.f);
  setTime(best.f);select(PTS[best.j],false);map.flyToBounds(L.geoJSON(d.f).getBounds(),{padding:[30,30],duration:.8});$('map').scrollIntoView({behavior:'smooth',block:'center'})});
 
 // ---------- tiempo ----------
@@ -427,7 +431,9 @@ function zonas(){
   return`<button class="zc" data-la="${best.p?.la??pts[0].la}" data-lo="${best.p?.lo??pts[0].lo}" data-f="${best.f}">${ICO[ic]}<span><b>${rn} ${zl.toLowerCase()}</b><span><i class="lv" style="--c:${L0[3]}"></i>Riesgo ${L0[1].toLowerCase()} (${i9}) · ${txt}</span><span>Lluvia media ${rm.toFixed(1)} mm en el día</span></span></button>`}).join('')}</div>`).join('');
 }
 $('zDay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ZDAY=+b.dataset.i;zonas()}});
-$('zG').addEventListener('click',e=>{const b=e.target.closest('.zc');if(!b)return;const p=nearest(+b.dataset.la,+b.dataset.lo,1);setTime(+b.dataset.f);select(p,true);$('map').scrollIntoView({behavior:'smooth',block:'center'})});
+const ENMAPA=document.body.dataset.page==='mapa';
+function irAlMapa(la,lo,f){try{localStorage.setItem('tp-ir',JSON.stringify({la,lo,t:D.meta.horas[f]}))}catch(e){}location.href='mapa.html'}
+$('zG').addEventListener('click',e=>{const b=e.target.closest('.zc');if(!b)return;if(!ENMAPA)return irAlMapa(+b.dataset.la,+b.dataset.lo,+b.dataset.f);const p=nearest(+b.dataset.la,+b.dataset.lo,1);setTime(+b.dataset.f);select(p,true);$('map').scrollIntoView({behavior:'smooth',block:'center'})});
 
 // ---------- mapa: valor al pasar el mouse, teclado, "Ahora" ----------
 const tip=L.tooltip({direction:'top',offset:[0,-8],className:'mtip',opacity:1});
@@ -440,20 +446,12 @@ map.on('mouseout',()=>map.closeTooltip(tip));
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'){setTime(TI+1);e.preventDefault()}else if(e.key==='ArrowLeft'){setTime(TI-1);e.preventDefault()}});
 $('now').addEventListener('click',()=>{stop();setTime(startFrame())});
 
-// ---------- menú ----------
-$('burger').addEventListener('click',()=>{const o=$('menu').classList.toggle('open');$('burger').setAttribute('aria-expanded',o)});
-$('menu').addEventListener('click',e=>{if(e.target.closest('a')){$('menu').classList.remove('open');$('burger').setAttribute('aria-expanded','false')}});
-for(const a of document.querySelectorAll('[data-goexp], .menu a.exp'))a.addEventListener('click',()=>setReader('experto',true));
-{const links=[...document.querySelectorAll('.menu a[href^="#"]')],io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){for(const l of links)l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)}},{rootMargin:'-45% 0px -50% 0px'});
- for(const l of links){const t=document.getElementById(l.getAttribute('href').slice(1));if(t)io.observe(t)}}
-
 // ---------- lectura: para todos / experto ----------
 function setReader(m,save){m=m==='experto'?'experto':'publico';document.body.dataset.mode=m;if(m==='experto')stG.addTo(map);else map.removeLayer(stG);for(const b of document.querySelectorAll('.mode button'))b.setAttribute('aria-pressed',b.dataset.m===m);
  if(save){try{localStorage.setItem('tp-modo',m)}catch(e){}}
  if(m==='publico'&&(LAY.ind||['t2','hr2'].includes(LAY.id)))setLayer('riesgo');setTimeout(()=>map.invalidateSize(),50)}
 for(const b of document.querySelectorAll('.mode button'))b.addEventListener('click',()=>setReader(b.dataset.m,true));
-{let m0='publico';try{m0=localStorage.getItem('tp-modo')||'publico'}catch(e){}if(location.hash==='#experto')m0='experto';setReader(m0,false)}
-window.addEventListener('hashchange',()=>{if(location.hash==='#experto')setReader('experto',false)});
+document.body.dataset.mode='experto';if(document.body.dataset.page==='mapa')stG.addTo(map);else map.removeLayer(stG);
 
 // ---------- cabecera del boletín ----------
 const efmt=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'});
@@ -515,8 +513,64 @@ function seaSection(){
  $('sF').innerHTML=`Datos del ${esc(fdia(im.fecha_datos||im.publicado||''))} · <a href="${esc(im.pagina||im.url)}">${esc(im.boletin||'Boletín Diario Oceanográfico')}</a>, IMARPE. Norte arriba, sur abajo; en grados sobre lo normal.`;
  $('sQ').innerHTML=im.diagnostico?`<blockquote class="quote">${esc(im.diagnostico)}<small>Diagnóstico del Boletín Diario Oceanográfico de IMARPE (reproducido citando la fuente, como indica el boletín).</small></blockquote>`:'';
 }
-$('sMap').addEventListener('click',()=>{setLayer('mar');$('map').scrollIntoView({behavior:'smooth',block:'center'})});
-$('sMapA').addEventListener('click',()=>{setLayer('mar_anom');$('map').scrollIntoView({behavior:'smooth',block:'center'})});
+
+// ---------- portada ----------
+function hoy(){
+ const el=document.getElementById('hoy');if(!el||!FR.length)return;
+ const k0=dkey(T(startFrame())),fs=FR.map((F,f)=>f).filter(f=>dkey(T(f))===k0&&f>=startFrame());if(!fs.length)return;
+ el.innerHTML=RG.map(([rg,rn])=>{
+  let worst=null;
+  for(const[zn,zl,inz]of ZN){const pts=PTS.filter(p=>p.reg===rg&&inz(p.la));if(!pts.length)continue;
+   const idx=[],st=[],rain=[];let pk={v:-1,f:fs[0]};
+   for(const p of pts){let r=0,sm=0,mx=0;for(const f of fs){r+=FR[f].pr[p.j];sm=Math.max(sm,FR[f].storm[p.j]);mx=Math.max(mx,FR[f].idx[p.j]);if(FR[f].idx[p.j]>pk.v)pk={v:FR[f].idx[p.j],f}}idx.push(mx);st.push(sm);rain.push(r)}
+   const z={zl,i9:pct(idx,.9),s9:pct(st,.9),r9:pct(rain,.9),f:pk.f};if(!worst||z.i9>worst.i9)worst=z}
+  if(!worst)return'';
+  const ic=worst.s9>=.5?'tormenta':worst.r9>=1?'lluvia':worst.i9>=25?'nube':'sol',L0=lvl(worst.i9);
+  const txt=ic==='tormenta'?`Tormentas probables ${momento(+hfmt.format(T(worst.f)))}, sobre todo en el ${worst.zl.toLowerCase()}.`:ic==='lluvia'?`Lluvias en el ${worst.zl.toLowerCase()}, hasta ${worst.r9.toFixed(0)} mm en algunos puntos.`:ic==='nube'?`Algunos ingredientes de tormenta en el ${worst.zl.toLowerCase()}.`:'Sin tormentas a la vista.';
+  return`<a class="hc" href="pronostico.html" style="--c:${L0[3]}">${ICO[ic]}<div><small>${rn}</small><b>${L0[1]} · ${worst.i9}</b><p>${txt}</p></div></a>`}).join('');
+}
+function portada(){
+ if(document.body.dataset.page!=='inicio')return;
+ const es=(MAR?.imarpe?.estaciones||[]).filter(e=>e.dt!=null),top=es.length?es.reduce((b,e)=>e.dt>b.dt?e:b):null;
+ if(top&&top.dt>=1){$('cTitle').textContent=`El mar peruano está hasta ${top.dt.toFixed(1)} °C más caliente de lo normal`;
+  $('cSub').textContent=`El máximo se registra en ${top.n}, según las estaciones costeras de IMARPE (${fdia(MAR.imarpe.fecha_datos||'')}). Sigue aquí cómo ese calor alimenta las lluvias y tormentas en todo el país, hora por hora.`}
+ else if(ANOM!=null)$('cTitle').textContent=`El mar en la región Niño 1+2 está ${ANOM>=0?'+':'−'}${Math.abs(ANOM).toFixed(1)} °C respecto a lo normal`;
+ $('cNote').textContent='Fondo: temperatura del mar frente al Perú y estaciones costeras de IMARPE, con los datos de esta edición.';
+ hoy();heroAnim();
+}
+function heroAnim(){
+ const cv=document.getElementById('heroCv');if(!cv||!window.__PERU||cv.dataset.on)return;cv.dataset.on='1';
+ SG=SG||seaGrid();
+ const ctx=cv.getContext('2d'),ring=window.__PERU,dpr=Math.min(2,window.devicePixelRatio||1);
+ let W,H,sx,ox,oy,parts=[],t0=performance.now();
+ const lo0=-86,lo1=-68,la0=1,la1=-19;
+ const P=(lo,la)=>[ox+(lo-lo0)*sx,oy+(la0-la)*sx];
+ function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  sx=Math.min(H*0.92/(la0-la1),(W*(W>800?0.55:1))/(lo1-lo0));ox=W>800?W-(lo1-lo0)*sx-20:(W-(lo1-lo0)*sx)/2;oy=(H-(la0-la1)*sx)/2;
+  parts=[];if(SG){for(let k=0;k<(W>800?320:160);k++)parts.push(spawn())}}
+ const seaCells=[];if(SG)for(let i=0;i<SG.nla;i++)for(let j=0;j<SG.nlo;j++){const v=(SG.anom||SG.sst)[i*SG.nlo+j];if(!isNaN(v))seaCells.push([SG.la0+i*SG.d,SG.lo0+j*SG.d,v])}
+ const vmax=Math.max(...seaCells.map(c=>c[2]),1);
+ function spawn(){const c=seaCells[Math.floor(Math.random()*seaCells.length)]||[-10,-80,0];return{la:c[0]+(Math.random()-.5)*SG.d,lo:c[1]+(Math.random()-.5)*SG.d,v:c[2],age:Math.random()*200,life:180+Math.random()*160}}
+ const colOf=v=>{const c=(SG?.anom?P_ANOM:P_SST)(v)||[200,80,40,200];return`rgba(${c[0]|0},${c[1]|0},${c[2]|0},`};
+ const stations=(MAR?.imarpe?.estaciones||[]).filter(e=>e.dt!=null);
+ function frame(now){
+  const t=(now-t0)/1000;ctx.clearRect(0,0,W,H);
+  // campo del mar
+  for(const[la,lo,v]of seaCells){const[x,y]=P(lo,la),r=SG.d*sx*1.6;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colOf(v)+'0.35)');g.addColorStop(1,colOf(v)+'0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+  // Perú
+  ctx.beginPath();ring.forEach(([lo,la],i)=>{const[x,y]=P(lo,la);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle='rgba(234,247,244,.07)';ctx.fill();ctx.strokeStyle='rgba(234,247,244,.75)';ctx.lineWidth=1.4;ctx.stroke();
+  // partículas: el agua cálida avanza hacia el sur pegada a la costa
+  for(const p of parts){p.age++;p.la-=0.006+0.004*Math.sin(t+p.lo);p.lo+=0.002*Math.cos(t*.7+p.la);if(p.age>p.life||p.la<-19){Object.assign(p,spawn(),{age:0})}
+   const[x,y]=P(p.lo,p.la),a=Math.sin(Math.PI*p.age/p.life)*.9;ctx.fillStyle=colOf(p.v)+a.toFixed(2)+')';ctx.beginPath();ctx.arc(x,y,1.2+1.6*Math.min(1,Math.abs(p.v)/vmax),0,6.283);ctx.fill()}
+  // estaciones IMARPE
+  for(const e of stations){const[x,y]=P(e.lo,e.la),ph=(((t*0.8+e.la*0.3)%1)+1)%1,r=Math.max(3,4+e.dt*1.2);
+   ctx.strokeStyle=`rgba(242,162,92,${(1-ph).toFixed(2)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+ph*18,0,6.283);ctx.stroke();
+   ctx.fillStyle='#f2dc3d';ctx.beginPath();ctx.arc(x,y,3.2,0,6.283);ctx.fill();
+   if(W>800){ctx.font='600 12px "Public Sans",sans-serif';ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillText(`${e.n} +${e.dt.toFixed(1)}°`,x+8,y+4)}}
+  if(!reduce)requestAnimationFrame(frame)}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ size();addEventListener('resize',size);requestAnimationFrame(frame);
+}
 
 // ---------- carga y actualización ----------
 function freshness(){
@@ -544,8 +598,10 @@ async function load(first){
    LAY=LAYERS.find(l=>l.id===l0)||LAYERS[0];
    const lima=CITIES.find(c=>c[0]==='Lima');SEL={...nearest(lima[1],lima[2]),name:'Lima'};
    setLayer(LAY.id);
+   {const m=/^#capa-([a-z0-9_]+)$/.exec(location.hash);if(m)setLayer(m[1])}
   }else{SEL=SEL&&PTS[SEL.j]?{...PTS[SEL.j],name:SEL.name}:PTS[0];depsCompute({features:DEPS.map(d=>d.f)})}
-  depsRender();nino();banner();zonas();setTime(startFrame());freshness();
+  depsRender();nino();banner();zonas();setTime(startFrame());freshness();portada();
+  if(first&&ENMAPA){try{const ir=JSON.parse(localStorage.getItem('tp-ir')||'null');if(ir){localStorage.removeItem('tp-ir');const f=D.meta.horas.indexOf(ir.t);if(f>=0)setTime(f);select(nearest(ir.la,ir.lo,1.5),true)}}catch(e){}}
  }catch(e){
   if(first){$('maperr').style.display='grid';$('maperr').textContent='No se pudieron cargar los datos ('+e.message+'). Si abriste el archivo directamente, publícalo con GitHub Pages o un servidor local.';$('upd').textContent='Sin datos'}
  }

@@ -1,4 +1,4 @@
-# Tormentas Perú
+# Monitor El Niño Perú
 
 Mapa público e interactivo de lluvias y tormentas para todo el Perú, con pronóstico de 48 horas que se actualiza solo cada hora.
 
@@ -6,9 +6,14 @@ Mapa público e interactivo de lluvias y tormentas para todo el Perú, con pron�
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | El boletín: mapa, zonas, alertas, El Niño y el mar, aprendizaje, indicadores (modo experto). |
-| `metodologia.html` | Metodología completa: ingredientes, fórmulas, modelo que aprende, fuentes y referencias. |
-| `assets/estilos.css`, `assets/app.js` | Estilos y lógica compartidos (Leaflet, cálculo del riesgo, gráficos). |
+| `index.html` | Portada: estado de El Niño, cifras clave, resumen del día y accesos (fondo animado con el mar real). |
+| `mapa.html` | Mapa en vivo: riesgo, lluvia, tormentas, rayos, mar y capas expertas, hora por hora. |
+| `pronostico.html` | Pronóstico por zonas (hoy y mañana) y alertas por departamento. |
+| `nino.html` | El Niño y el mar: Niño 1+2, estaciones de IMARPE, escala ICEN y el mar en profundidad (Copernicus). |
+| `aprendizaje.html` | El modelo que aprende, indicadores y umbrales, fuentes de datos. |
+| `metodologia.html` | Ingredientes, fórmulas, modelo, límites y referencias científicas. |
+| `assets/layout.js` | Menú y pie compartidos. Para agregar una página, súmala aquí. |
+| `assets/app.js`, `assets/estilos.css` | Lógica (Leaflet, cálculo del riesgo, gráficos) y estilos compartidos. |
 | `data/latest.json` | Los datos que lee el mapa. Lo reescribe el script cada hora. |
 | `data/departamentos.geojson` | Límites de los 25 departamentos (INEI, vía peru-geojson). |
 | `data/paises.json` | Contorno del Perú y países vecinos (Natural Earth, vía world-atlas). |
