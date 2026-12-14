@@ -286,3 +286,24 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .diag .quote small{color:var(--mut)}
 
 @media(max-width:600px){.mast .w{flex-wrap:nowrap}.brand b{font-size:20px}.brand svg{width:34px;height:34px}}
+
+/* ---------- fotografías reales (Wikimedia Commons) ---------- */
+.photo{background-image:linear-gradient(100deg,#03151af2 0%,#03151acc 45%,#03151a66 100%),var(--img);background-size:cover;background-position:center;color:#fff}
+.ph.photo{padding:56px 0 46px}
+.lede.photo{padding:44px 0 34px;margin-bottom:0}
+.lede.photo h1,.lede.photo .ed,.lede.photo p{color:#fff}
+.lede.photo #sub,.lede.photo .ed{color:#d7ebe8}
+.nband.photo{background-image:linear-gradient(100deg,#6d0f23f0 0%,#c8361fd9 55%,#e8692eb3 100%),var(--img)}
+.cover{background-image:radial-gradient(120% 90% at 75% 40%,#0e4a59cc 0%,#062a33e6 45%,#03151af7 100%),var(--img);background-size:cover;background-position:center}
+.credit{display:inline-block;margin-top:10px;font-size:12px;color:#ffffffb3!important;text-decoration:none}
+.credit:hover{text-decoration:underline}
+.cover-note .credit{margin:0 0 0 6px}
+.ximg{display:block;height:170px;border-radius:12px;background-image:linear-gradient(#0000 40%,#03151a80),var(--img);background-color:#0b3d4a;background-size:cover;background-position:center}
+.xc.big .ximg{height:260px}
+.ccred{font-size:12px;color:var(--mut);margin:14px 0 0}.ccred a{color:var(--mut)}
+.hist{padding:40px 0 50px;border-top:1px solid var(--line)}
+.figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;margin-top:10px}
+@media(max-width:800px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figs figure{margin:0;background:var(--card);border-radius:14px;padding:12px}
+.figs img{width:100%;height:auto;border-radius:8px;display:block;background:#dfe9eb;min-height:160px}
+.figs figcaption{font-size:14px;color:var(--mut);margin-top:8px}.figs figcaption a{color:var(--mut)}

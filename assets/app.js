@@ -484,7 +484,7 @@ function deep(){
  for(let y=0;y<chh;y++){const z=y/(chh-1)*zmax;let k=0;while(k<nd-2&&pr[k+1]<z)k++;const tz=clamp((z-pr[k])/(pr[k+1]-pr[k]),0,1);
   for(let x=0;x<cw;x++){const fj=x/(cw-1)*(nl-1),j=Math.min(nl-2,Math.floor(fj)),tj=fj-j;const g=(i,jj)=>vals[i*nl+jj];
    const q=[[g(k,j),(1-tz)*(1-tj)],[g(k,j+1),(1-tz)*tj],[g(k+1,j),tz*(1-tj)],[g(k+1,j+1),tz*tj]].filter(v=>!isNaN(v[0]));if(!q.length)continue;
-   const ws=q.reduce((s,v)=>s+v[1],0),v=q.reduce((s,v)=>s+v[0]*v[1],0)/ws,col=P_SST(v),o=(y*cw+x)*4;img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}}
+   const ws=q.reduce((s,v)=>s+v[1],0);if(!ws)continue;const v=q.reduce((s,v)=>s+v[0]*v[1],0)/ws,col=P_SST(v);if(!col)continue;const o=(y*cw+x)*4;img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}}
  ctx.putImageData(img,0,0);
  let g=`<image href="${c.toDataURL()}" x="${L0}" y="${T0}" width="${W-L0-R0}" height="${H-T0-B0}" preserveAspectRatio="none"/>`;
  const fin=vals.filter(v=>!isNaN(v)),lv=[];for(let v=Math.ceil(Math.min(...fin));v<=Math.floor(Math.max(...fin));v++)lv.push(v);
@@ -585,7 +585,8 @@ async function load(first){
   const [d,es,mr,pf]=await Promise.all([getJSON('data/latest.json?t='+Date.now()),getJSON('data/aprendizaje/estado.json?t='+Date.now()).catch(()=>null),getJSON('data/mar.json?t='+Date.now()).catch(()=>null),getJSON('data/profundidad.json?t='+Date.now()).catch(()=>null)]);
   if(!d||d.v!==2||!d.vars)throw new Error('formato');
   if(!first&&D&&d.meta.generado===D.meta.generado&&es?.actualizado===EST?.actualizado&&mr?.generado===MAR?.generado){freshness();return}
-  D=d;EST=es;MAR=mr;PROF=pf;SG=null;setML();compute();pills();learn();seaSection();deep();
+  D=d;EST=es;MAR=mr;PROF=pf;SG=null;setML();compute();pills();
+  for(const fn of[learn,seaSection,deep]){try{fn()}catch(err){console.error('Monitor:',fn.name,err)}}
   if(first){
    const [gj,pa]=await Promise.all([getJSON('data/departamentos.geojson'),getJSON('data/paises.json').catch(()=>null)]);
    if(pa){window.__PERU=pa['Perú'][0];window.__PAISES={type:'FeatureCollection',features:Object.entries(pa).filter(([k])=>k!=='Perú').map(([k,r])=>({type:'Feature',properties:{n:k},geometry:{type:'Polygon',coordinates:r}}))}}
@@ -600,10 +601,10 @@ async function load(first){
    setLayer(LAY.id);
    {const m=/^#capa-([a-z0-9_]+)$/.exec(location.hash);if(m)setLayer(m[1])}
   }else{SEL=SEL&&PTS[SEL.j]?{...PTS[SEL.j],name:SEL.name}:PTS[0];depsCompute({features:DEPS.map(d=>d.f)})}
-  depsRender();nino();banner();zonas();setTime(startFrame());freshness();portada();
+  depsRender();nino();banner();zonas();setTime(startFrame());freshness();try{portada()}catch(err){console.error('Monitor: portada',err)}
   if(first&&ENMAPA){try{const ir=JSON.parse(localStorage.getItem('tp-ir')||'null');if(ir){localStorage.removeItem('tp-ir');const f=D.meta.horas.indexOf(ir.t);if(f>=0)setTime(f);select(nearest(ir.la,ir.lo,1.5),true)}}catch(e){}}
  }catch(e){
-  if(first){$('maperr').style.display='grid';$('maperr').textContent='No se pudieron cargar los datos ('+e.message+'). Si abriste el archivo directamente, publícalo con GitHub Pages o un servidor local.';$('upd').textContent='Sin datos'}
+  console.error('Monitor: error al cargar datos',e);if(first){$('maperr').style.display='grid';$('maperr').textContent='No se pudieron cargar los datos ('+e.message+'). Si abriste el archivo directamente, publícalo con GitHub Pages o un servidor local.';$('upd').textContent='Sin datos'}
  }
 }
 load(true);
