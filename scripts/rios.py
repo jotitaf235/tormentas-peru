@@ -8,7 +8,8 @@ y los umbrales oficiales de alerta (naranja) y emergencia (rojo) de cada estaci�
 
 Si el servicio no responde, se conserva el archivo anterior.
 """
-import json, re, sys, time, datetime as dt
+import json, re, sys, time, warnings, datetime as dt
+warnings.filterwarnings("ignore", category=DeprecationWarning)
 from pathlib import Path
 import requests
 
@@ -100,37 +101,47 @@ def main():
         try:
             d = post(ses, "Principal.asmx/EstacionVariableSeriexIDConfig",
                      '{pIDConfig:%s,pFecDesde:"%s",pFecHasta:"%s",pTipoGrafico:1}' % (e["id"], desde, hasta), intentos=2)[0]
-            info = leer_titulo(d.get("title"))
-            cfg = d.get("estacion") or {}
-            res = d.get("datoResumen") or {}
-            serie = []
-            for s in (d.get("series") or [])[:1]:
-                for t, v in s.get("data") or []:
-                    ti, vi = fecha(t), num(v)
-                    if ti and vi is not None:
-                        serie.append([ti, round(vi, 3)])
-            if len(serie) > MAX_PUNTOS:
-                paso = len(serie) / MAX_PUNTOS
-                serie = [serie[int(i * paso)] for i in range(MAX_PUNTOS - 1)] + [serie[-1]]
-            ua, ue = num(cfg.get("UAlerta")) or None, num(cfg.get("UEmergencia")) or None
-            v = num(res.get("UltimoDato"))
-            if v is None and serie:
-                v = serie[-1][1]
-            e.update(info)
-            e.update({"dep": cfg.get("Departamento"), "fuente": (d.get("subtitle") or "").strip() or "ANA",
-                      "frec_h": 1 if cfg.get("Frecuencia") == 1 else 24,
-                      "v": v, "f": fecha(res.get("UltimoDatoFecha") or "") or (serie[-1][0] if serie else None),
-                      "tend": res.get("Tendencia") or "", "ua": ua, "ue": ue,
-                      "estado": estado(v, ua, ue), "serie": serie})
+            completar(e, d)
         except Exception as ex:
             fallos += 1
             e.update({"v": num(p.get("VH")) if p.get("VH") is not None else num(p.get("VA")), "estado": "sd", "serie": []})
             print("  sin serie:", e["id"], e["n"], str(ex)[:80])
         est.append(e)
         time.sleep(0.4)
-    if fallos > len(pts) * 0.6:
+    return guardar(est, fallos, len(pts))
+
+
+def completar(e, d):
+    info = leer_titulo(d.get("title"))
+    cfg = d.get("estacion") or {}
+    res = d.get("datoResumen") or {}
+    serie = []
+    for s in (d.get("series") or [])[:1]:
+        for t, v in s.get("data") or []:
+            ti, vi = fecha(t), num(v)
+            if ti and vi is not None:
+                serie.append([ti, round(vi, 3)])
+    if len(serie) > MAX_PUNTOS:
+        paso = len(serie) / MAX_PUNTOS
+        serie = [serie[int(i * paso)] for i in range(MAX_PUNTOS - 1)] + [serie[-1]]
+    ua, ue = num(cfg.get("UAlerta")) or None, num(cfg.get("UEmergencia")) or None
+    v = num(res.get("UltimoDato"))
+    if v is None and serie:
+        v = serie[-1][1]
+    e.update(info)
+    e.update({"dep": cfg.get("Departamento"), "fuente": (d.get("subtitle") or "").strip() or "ANA",
+              "frec_h": 1 if cfg.get("Frecuencia") == 1 else 24,
+              "v": v, "f": fecha(res.get("UltimoDatoFecha") or "") or (serie[-1][0] if serie else None),
+              "tend": res.get("Tendencia") or "", "ua": ua, "ue": ue,
+              "estado": estado(v, ua, ue), "serie": serie})
+    if e["f"] and dt.datetime.strptime(e["f"], "%Y-%m-%dT%H:%MZ") < dt.datetime.utcnow() - dt.timedelta(days=3):
+        e["estado"] = "sd"   # el último dato tiene más de 3 días
+
+
+def guardar(est, fallos, total):
+    if fallos > total * 0.6:
         print("ANA: demasiadas fallas, conservo el archivo anterior")
-        estado_corrida(f"{fallos} de {len(pts)} estaciones sin serie")
+        estado_corrida(f"{fallos} de {total} estaciones sin serie")
         return 0
     cuenta = {k: sum(1 for x in est if x["estado"] == k) for k in ("emergencia", "alerta", "normal", "sd")}
     out = {"generado": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
@@ -143,5 +154,22 @@ def main():
     return 0
 
 
+def desde_crudo(ruta):
+    """Arma rios.json desde un volcado [[punto, respuesta_serie], ...] bajado en el Perú (p. ej. con un navegador)."""
+    crudo = json.loads(Path(ruta).read_text(encoding="utf-8"))
+    est, fallos = [], 0
+    for p, d in crudo:
+        e = {"id": str(p["I"]), "n": p.get("D", "").strip(), "lo": round(p["C"][0], 4), "la": round(p["C"][1], 4), "alerta_ana": bool(p.get("A"))}
+        if d:
+            completar(e, d)
+        else:
+            fallos += 1
+            e.update({"v": num(p.get("VH")) if p.get("VH") is not None else num(p.get("VA")), "estado": "sd", "serie": []})
+        est.append(e)
+    return guardar(est, fallos, len(crudo))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--desde-crudo":
+        sys.exit(desde_crudo(sys.argv[2]))
     sys.exit(main())

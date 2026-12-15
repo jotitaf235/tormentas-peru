@@ -70,20 +70,25 @@ const ECOL = { emergencia: '#e0412f', alerta: '#f08a24', normal: '#2fae7a', sd: 
 const ENOM = { emergencia: 'Emergencia', alerta: 'Alerta', normal: 'Normal', sd: 'Sin dato reciente' };
 let RIOS = null;
 function fmtV(e) { return e.v == null ? '—' : `${nf1.format(e.v)} ${e.u || ''}`.trim(); }
-function ratio(e) { return e.v != null && e.ua ? e.v / e.ua : -1; }
+function ratio(e) { if (e.v == null || !e.ua) return -1; return e.tipo === 'nivel' ? 1 + (e.v - e.ua) / Math.max((e.ue || e.ua) - e.ua, .5) : e.v / e.ua; }
+function margen(e) {
+  if (e.v == null || !e.ua) return ENOM[e.estado];
+  if (e.tipo === 'nivel') { const d = e.v - e.ua; return `${nf1.format(Math.abs(d))} m ${d >= 0 ? 'sobre' : 'bajo'} la alerta`; }
+  return `${Math.round(100 * e.v / e.ua)} % del umbral`;
+}
 function chartSerie(e, w = 640, h = 220) {
   const s = (e.serie || []).map(([t, v]) => [Date.parse(t), v]); if (s.length < 2) return '<p class="lead">Sin serie reciente.</p>';
   const xs = s.map(p => p[0]), ys = s.map(p => p[1]).concat([e.ua, e.ue].filter(x => x && x < Math.max(...s.map(p => p[1])) * 2.2));
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), pad = (y1 - y0) * .08 || 1;
-  const X = t => 44 + (t - x0) / (x1 - x0 || 1) * (w - 56), Y = v => h - 26 - (v - (y0 - pad)) / ((y1 + pad) - (y0 - pad)) * (h - 40);
+  const X = t => 60 + (t - x0) / (x1 - x0 || 1) * (w - 72), Y = v => h - 26 - (v - (y0 - pad)) / ((y1 + pad) - (y0 - pad)) * (h - 40);
   const line = s.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('');
-  const um = (v, c, n) => v && v <= y1 + pad && v >= y0 - pad ? `<line x1="44" x2="${w - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${w - 14}" y="${Y(v) - 5}" text-anchor="end" fill="${c}" font-size="12">${n} ${nf1.format(v)}</text>` : '';
-  const ticks = [y0, (y0 + y1) / 2, y1].map(v => `<text x="38" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${nf1.format(v)}</text>`).join('');
+  const um = (v, c, n) => v && v <= y1 + pad && v >= y0 - pad ? `<line x1="60" x2="${w - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${w - 14}" y="${Y(v) - 5}" text-anchor="end" fill="${c}" font-size="12">${n} ${nf1.format(v)}</text>` : '';
+  const ticks = [y0, (y0 + y1) / 2, y1].map(v => `<text x="54" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${nf1.format(v)}</text>`).join('');
   const d0 = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'short' });
   return `<svg viewBox="0 0 ${w} ${h}" class="rchart" role="img" aria-label="Serie de ${esc(e.var)} en ${esc(e.n)}">${ticks}
    <path d="${line} L${X(x1)},${h - 26} L${X(x0)},${h - 26}Z" fill="${ECOL[e.estado]}" opacity=".12"/><path d="${line}" fill="none" stroke="${ECOL[e.estado]}" stroke-width="2.2"/>
    ${um(e.ua, '#f08a24', 'Alerta')}${um(e.ue, '#e0412f', 'Emergencia')}
-   <text x="44" y="${h - 6}" font-size="11" fill="currentColor" opacity=".7">${d0.format(new Date(x0))}</text><text x="${w - 12}" y="${h - 6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${d0.format(new Date(x1))}</text></svg>`;
+   <text x="60" y="${h - 6}" font-size="11" fill="currentColor" opacity=".7">${d0.format(new Date(x0))}</text><text x="${w - 12}" y="${h - 6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${d0.format(new Date(x1))}</text></svg>`;
 }
 function spark(e) {
   const s = (e.serie || []).slice(-48).map(p => p[1]); if (s.length < 2) return '';
@@ -95,7 +100,7 @@ function detalleRio(e) {
   el.innerHTML = `<div class="rdh"><span class="dot" style="background:${ECOL[e.estado]}"></span><div><small>${esc(e.rio || 'Río')} · ${esc(e.dep || '')}</small><h3>${esc(e.n)}</h3></div></div>
    <div class="rkv"><div><small>${esc(e.var || 'Último dato')}</small><b>${fmtV(e)}</b><em>${e.f ? hfmt.format(new Date(e.f)) : ''} ${e.tend === '+' ? '▲ subiendo' : e.tend === '-' ? '▼ bajando' : ''}</em></div>
    <div><small>Umbral de alerta</small><b>${e.ua ? nf1.format(e.ua) : '—'}</b><em>Emergencia: ${e.ue ? nf1.format(e.ue) : '—'}</em></div>
-   <div><small>Estado</small><b style="color:${ECOL[e.estado]}">${ENOM[e.estado]}</b><em>${e.ua && e.v != null ? `${Math.round(100 * e.v / e.ua)} % del umbral de alerta` : ''}</em></div></div>
+   <div><small>Estado</small><b style="color:${ECOL[e.estado]}">${ENOM[e.estado]}</b><em>${e.ua && e.v != null ? margen(e) : ''}</em></div></div>
    ${chartSerie(e)}<p class="src">Fuente: ${esc(e.fuente || 'ANA')} vía <a href="${esc(RIOS.url)}">Observatorio del Agua de la ANA</a>. Umbrales oficiales de la estación.</p>`;
 }
 async function paginaRios() {
@@ -116,7 +121,7 @@ async function paginaRios() {
     const f = E.filter(e => (filtro === 'todas' || e.estado === filtro || (filtro === 'caudal' && e.tipo === 'caudal') || (filtro === 'nivel' && e.tipo === 'nivel'))
       && (!q || (e.n + ' ' + (e.rio || '') + ' ' + (e.dep || '')).toLowerCase().includes(q)))
       .sort((a, b) => ['emergencia', 'alerta', 'normal', 'sd'].indexOf(a.estado) - ['emergencia', 'alerta', 'normal', 'sd'].indexOf(b.estado) || ratio(b) - ratio(a));
-    $('rList').innerHTML = f.slice(0, 200).map(e => `<button class="ri" data-id="${e.id}"><span class="dot" style="background:${ECOL[e.estado]}"></span><span class="rn"><b>${esc(e.n)}</b><small>${esc(e.rio || '')}${e.dep ? ' · ' + esc(e.dep) : ''}</small></span>${spark(e)}<span class="rv"><b>${fmtV(e)}</b><small>${e.ua && e.v != null ? Math.round(100 * e.v / e.ua) + ' % del umbral' : ENOM[e.estado]}</small></span></button>`).join('') || '<p class="lead">Ninguna estación coincide.</p>';
+    $('rList').innerHTML = f.slice(0, 200).map(e => `<button class="ri" data-id="${e.id}"><span class="dot" style="background:${ECOL[e.estado]}"></span><span class="rn"><b>${esc(e.n)}</b><small>${esc(e.rio || '')}${e.dep ? ' · ' + esc(e.dep) : ''}</small></span>${spark(e)}<span class="rv"><b>${fmtV(e)}</b><small>${margen(e)}</small></span></button>`).join('') || '<p class="lead">Ninguna estación coincide.</p>';
   };
   function sel(e) { detalleRio(e); m.setView([e.la, e.lo], Math.max(m.getZoom(), 7)); mk[e.id]?.openTooltip(); }
   $('rList').addEventListener('click', ev => { const b = ev.target.closest('.ri'); if (b) { sel(E.find(e => e.id === b.dataset.id)); $('rDet').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
