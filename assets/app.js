@@ -114,7 +114,7 @@ function compute(){
 }
 
 // ---------- mapa ----------
-const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:4,maxZoom:11,zoomSnap:0.25}).fitBounds([[-18.4,-81.4],[-0.1,-68.7]]);
+const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:4,maxZoom:11,zoomSnap:0.25}).fitBounds([[-18.4,-81.4],[-0.1,-68.7]]);window.__MAP=map;
 L.control.zoom({position:'topright'}).addTo(map);
 map.createPane('field').style.zIndex=350;map.createPane('lines').style.zIndex=420;map.getPane('lines').style.pointerEvents='none';
 let tilesOk=false,tileErr=0,fallback=null;
@@ -575,11 +575,14 @@ function heroAnim(){
 // ---------- carga y actualización ----------
 function freshness(){
  if(!D)return;const g=new Date(D.meta.generado);const mins=Math.round((Date.now()-g)/60000);
- const old=mins>480;$('live').classList.toggle('old',old);
- const hh=g.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
- $('upd').textContent=isNaN(mins)?'Datos cargados':old?`Pronóstico de hace ${Math.round(mins/60)} h: actualización atrasada`:`Pronóstico de las ${hh} · se renueva cada 6 h`;
- $('upd').title='El modelo GFS publica una corrida nueva cada 6 h; el mar y las observaciones se revisan más seguido.';
+ const old=mins>480;const hh=g.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
+ const ot=window.__OBS_T,om=ot?Math.round((Date.now()-ot)/60000):null;
+ const obs=om==null?'':om<60?`Observado hace ${om} min · `:`Observado hace ${Math.round(om/60)} h · `;
+ $('live').classList.toggle('old',old&&(om==null||om>180));
+ $('upd').textContent=isNaN(mins)?'Datos cargados':old?`${obs}Pronóstico atrasado (${Math.round(mins/60)} h)`:`${obs}Pronóstico ${hh}`;
+ $('upd').title=`Observaciones (aeropuertos, ríos): cada hora. Pronóstico GFS: corrida de las ${hh}, se renueva cada 6 h.`;
 }
+window.__fresh=()=>{try{freshness()}catch(e){}};
 function startFrame(){const now=Date.now();let i=0;D.meta.horas.forEach((h,k)=>{if(new Date(h)<=now)i=k});return i}
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function load(first){
@@ -587,7 +590,7 @@ async function load(first){
   const [d,es,mr,pf]=await Promise.all([getJSON('data/latest.json?t='+Date.now()),getJSON('data/aprendizaje/estado.json?t='+Date.now()).catch(()=>null),getJSON('data/mar.json?t='+Date.now()).catch(()=>null),getJSON('data/profundidad.json?t='+Date.now()).catch(()=>null)]);
   if(!d||d.v!==2||!d.vars)throw new Error('formato');
   if(!first&&D&&d.meta.generado===D.meta.generado&&es?.actualizado===EST?.actualizado&&mr?.generado===MAR?.generado){freshness();return}
-  D=d;EST=es;MAR=mr;PROF=pf;SG=null;setML();compute();pills();
+  D=d;EST=es;MAR=mr;PROF=pf;window.__D=d;SG=null;setML();compute();pills();
   for(const fn of[learn,seaSection,deep]){try{fn()}catch(err){console.error('Monitor:',fn.name,err)}}
   if(first){
    const [gj,pa]=await Promise.all([getJSON('data/departamentos.geojson'),getJSON('data/paises.json').catch(()=>null)]);
@@ -603,7 +606,7 @@ async function load(first){
    setLayer(LAY.id);
    {const m=/^#capa-([a-z0-9_]+)$/.exec(location.hash);if(m)setLayer(m[1])}
   }else{SEL=SEL&&PTS[SEL.j]?{...PTS[SEL.j],name:SEL.name}:PTS[0];depsCompute({features:DEPS.map(d=>d.f)})}
-  depsRender();nino();banner();zonas();setTime(startFrame());freshness();try{portada()}catch(err){console.error('Monitor: portada',err)}
+  depsRender();nino();banner();zonas();setTime(startFrame());freshness();try{window.__extra&&window.__extra(first)}catch(err){console.error('Monitor: extra',err)}try{portada()}catch(err){console.error('Monitor: portada',err)}
   if(first&&ENMAPA){try{const ir=JSON.parse(localStorage.getItem('tp-ir')||'null');if(ir){localStorage.removeItem('tp-ir');const f=D.meta.horas.indexOf(ir.t);if(f>=0)setTime(f);select(nearest(ir.la,ir.lo,1.5),true)}}catch(e){}}
  }catch(e){
   console.error('Monitor: error al cargar datos',e);if(first){$('maperr').style.display='grid';$('maperr').textContent='No se pudieron cargar los datos ('+e.message+'). Si abriste el archivo directamente, publícalo con GitHub Pages o un servidor local.';$('upd').textContent='Sin datos'}

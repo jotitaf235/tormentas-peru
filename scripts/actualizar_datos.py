@@ -93,6 +93,8 @@ def get(url, params, intentos=6):
         try:
             r = requests.get(url, params=params, timeout=90, headers=HEADERS)
             if r.status_code == 429:
+                if "daily" in r.text.lower() or "hourly" in r.text.lower():
+                    raise RuntimeError("límite diario u horario de la API agotado: " + r.text[:120])
                 espera = 30 * (k + 1)
                 print(f"  límite de la API, espero {espera} s", file=sys.stderr)
                 time.sleep(espera)

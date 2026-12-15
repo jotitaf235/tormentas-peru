@@ -307,3 +307,46 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .figs figure{margin:0;background:var(--card);border-radius:14px;padding:12px}
 .figs img{width:100%;height:auto;border-radius:8px;display:block;background:#dfe9eb;min-height:160px}
 .figs figcaption{font-size:14px;color:var(--mut);margin-top:8px}.figs figcaption a{color:var(--mut)}
+
+/* ---------- Monitor Clima Perú: portada general, ríos y salud ---------- */
+.kf2.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1000px){.kf2.k5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kf2.k5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ahora{margin:-4px 0 16px;color:var(--mut);font-size:15px}.ahora b{color:var(--ink);margin-right:4px}.ahora b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rain);margin-right:7px;vertical-align:1px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.ahora-ctl{display:flex;gap:8px;align-items:flex-start;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;box-shadow:0 4px 14px #0003;cursor:pointer;max-width:230px}
+.ahora-ctl input{margin-top:3px;accent-color:var(--rain)}.ahora-ctl b{display:block;font-size:14px}.ahora-ctl small{color:var(--mut)}
+.rios,.salud{padding-block:28px 50px}
+.rres{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.rk{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 16px;min-width:120px;text-align:left;cursor:pointer;border-left:6px solid var(--c);font:inherit}
+.rk b{display:block;font:800 28px/1.1 var(--fn)}.rk small{color:var(--mut);font-size:13px}.rk[aria-pressed=true]{background:var(--card);outline:2px solid var(--c)}
+.upd2{color:var(--mut);font-size:14px;margin:0 0 0 auto}
+.rgrid,.sgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.rgrid,.sgrid{grid-template-columns:minmax(0,1fr)}}
+.rmapw{position:relative}#rMap,#sMap{height:560px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+@media(max-width:600px){#rMap,#sMap{height:420px}}
+.rleg,.sleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:8px;align-items:center}.rleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sleg i{display:inline-block;width:180px;height:10px;border-radius:5px}
+.rdet{border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start}
+.rdh{display:flex;gap:12px;align-items:center}.rdh h3{margin:0;font:700 24px var(--fh)}.rdh small{color:var(--mut)}
+.dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;display:inline-block}
+.rkv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rkv div{background:var(--card);border-radius:12px;padding:10px}
+.rkv small{display:block;font-size:12.5px;color:var(--mut)}.rkv b{display:block;font:800 20px/1.2 var(--fn);margin:2px 0}.rkv em{font-style:normal;font-size:12.5px;color:var(--mut)}
+@media(max-width:520px){.rkv{grid-template-columns:minmax(0,1fr)}}
+.rchart{width:100%;height:auto;color:var(--ink);display:block}
+.src{color:var(--mut);font-size:13px;margin:6px 0 0}
+.rtools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:30px 0 12px}.rtools h2{margin:0 auto 0 0}
+.rtools input{min-height:42px;font-size:15px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:min(280px,100%)}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
+.ri{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit}
+.ri:hover{background:var(--card)}.rn{flex:1;min-width:0}.rn b,.rv b{display:block;font-size:15px}.rn small,.rv small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rv{text-align:right}
+.note2{background:var(--card);border-radius:16px;padding:16px 20px;margin-top:26px}.note2 h3{margin:0 0 6px;font:700 20px var(--fh)}.note2 p{margin:6px 0;color:var(--ink)}
+.dk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(max-width:700px){.dk{grid-template-columns:minmax(0,1fr)}}
+.dk>div{border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-top:5px solid var(--hot)}
+.dk small{display:block;color:var(--mut);font-size:13px}.dk b{display:block;font:800 clamp(28px,3.4vw,38px)/1.1 var(--fn);margin:4px 0}.dk em{font-style:normal;color:var(--mut);font-size:13px}
+.sgrid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}.sgrid2 .note2{margin-top:0}
+@media(max-width:900px){.sgrid2{grid-template-columns:minmax(0,1fr)}}
+.h3s{font:700 20px var(--fh);margin:0 0 10px}
+.sdeps{list-style:none;padding:0;margin:0;display:grid;gap:7px}.sdeps li{display:grid;grid-template-columns:9em 1fr 2.4em;gap:10px;align-items:center;font-size:15px}
+.sdeps i{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--w),var(--card) var(--w))}.sdeps b{text-align:right}

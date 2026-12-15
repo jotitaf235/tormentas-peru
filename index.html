@@ -3,39 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Monitor El Niño Perú: lluvias, tormentas y mar en tiempo real</title>
-<meta name="claude:search" content="Portada del Monitor El Niño Perú, un sitio de seguimiento independiente de El Niño costero, las lluvias y las tormentas del Perú: estado de El Niño, anomalía del mar de IMARPE y NOAA, resumen del día por regiones y accesos al mapa en vivo, el pronóstico por zonas, el mar en profundidad y el modelo que aprende.">
-<meta name="description" content="Portada del Monitor El Niño Perú, un sitio de seguimiento independiente de El Niño costero, las lluvias y las tormentas del Perú: estado de El Niño, anomal">
+<title>Monitor Clima Perú: tiempo, mar, ríos y salud en tiempo real</title>
+<meta name="claude:search" content="Portada del Monitor Clima Perú, un sitio independiente que sigue el tiempo, el mar, los ríos y el dengue en el Perú: lluvias y tormentas hora por hora, El Niño y La Niña, caudales de ríos con umbrales de alerta de la ANA, casos de dengue del CDC-MINSA y un modelo que aprende de sus errores.">
+<meta name="description" content="Portada del Monitor Clima Perú, un sitio de seguimiento independiente de El Niño costero, las lluvias y las tormentas del Perú: estado de El Niño, anomal">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/estilos.css?v=202612141423">
+<link rel="stylesheet" href="assets/estilos.css?v=202612142232">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body data-page="inicio" data-mode="experto">
 <div id="site-nav"></div>
-<script src="assets/layout.js?v=202612141423"></script>
+<script src="assets/layout.js?v=202612142232"></script>
 <section class="cover" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/ISS032-E-23419_-_View_of_Peru.jpg/1920px-ISS032-E-23419_-_View_of_Peru.jpg')">
  <canvas id="heroCv" aria-hidden="true"></canvas>
  <div class="w cover-in">
   <div class="cover-txt">
    <p class="ed" id="edicion">Cargando datos…</p>
-   <span class="pill"><i></i><span id="nState">El Niño costero</span></span>
-   <h1 id="cTitle">El Niño costero, las lluvias y las tormentas del Perú, en un solo lugar</h1>
-   <p id="cSub">Temperatura del mar de IMARPE y NOAA, pronóstico hora por hora para todo el país y un modelo que aprende de sus errores.</p>
+   <span class="pill"><i></i><span id="nState">Monitoreo nacional</span></span>
+   <h1 id="cTitle">El tiempo, el mar, los ríos y la salud del Perú, en un solo lugar</h1>
+   <p id="cSub">Lluvias y tormentas hora por hora, El Niño y La Niña, caudales de los ríos y dengue, con datos públicos y un modelo que aprende de sus errores.</p>
    <div class="ctas"><a class="cta" href="mapa.html">Ver el mapa en vivo</a><a class="cta2" href="pronostico.html">Pronóstico por zonas</a></div>
   </div>
  </div>
  <p class="cover-note"><span id="cNote"></span> <a class="credit" href="https://commons.wikimedia.org/wiki/File:ISS032-E-23419_-_View_of_Peru.jpg">Foto: NASA / ISS, dominio público</a></p>
 </section>
-<section class="kstrip"><div class="w kf2">
+<section class="kstrip"><div class="w kf2 k5">
  <a href="nino.html"><small>Región Niño 1+2 (NOAA)</small><b id="kN">—</b><em id="kNs"></em></a>
  <a href="nino.html"><small>Mayor anomalía en la costa (IMARPE)</small><b id="kM">—</b><em id="kMs"></em></a>
- <a href="nino.html"><small>Mar en el Callao (IMARPE)</small><b id="kC">—</b><em id="kCs"></em></a>
+ <a href="rios.html"><small>Ríos sobre su umbral (ANA)</small><b id="kR">—</b><em id="kRs"></em></a>
+ <a href="salud.html"><small>Dengue en el año (CDC-MINSA)</small><b id="kG">—</b><em id="kGs"></em></a>
  <a href="pronostico.html"><small>Departamentos con riesgo alto en 48 h</small><b id="kD">—</b><em id="kDs"></em></a>
 </div></section>
 <section class="w today">
  <div class="sech"><h2>Hoy en el Perú</h2><a href="pronostico.html">Ver todas las zonas →</a></div>
+ <p class="ahora" id="ahora"></p>
  <div class="hoy" id="hoy"></div>
 </section>
 <section class="explore"><div class="w">
@@ -43,20 +45,23 @@
  <div class="xgrid">
   <a class="xc big" href="mapa.html"><span class="ximg" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/ISS032-E-23439_-_View_of_Peru.jpg/1920px-ISS032-E-23439_-_View_of_Peru.jpg')" role="img" aria-label="Mapa en vivo"></span><b>Mapa en vivo</b><span>Riesgo, lluvia, rayos y mar, hora por hora durante 48 horas.</span></a>
   <a class="xc" href="pronostico.html"><span class="ximg" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cordillera_Blanca_from_Huaraz.jpg/1920px-Cordillera_Blanca_from_Huaraz.jpg')" role="img" aria-label="Pronóstico por zonas"></span><b>Pronóstico por zonas</b><span>Costa, sierra y selva, de norte a sur, hoy y mañana.</span></a>
-  <a class="xc" href="nino.html"><span class="ximg" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Mar_de_Grau-Costa_Verde.jpg/1920px-Mar_de_Grau-Costa_Verde.jpg')" role="img" aria-label="El Niño y el mar"></span><b>El Niño y el mar</b><span>Estaciones de IMARPE, puntos calientes y el mar hasta 500 m.</span></a>
+  <a class="xc" href="nino.html"><span class="ximg" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Mar_de_Grau-Costa_Verde.jpg/1920px-Mar_de_Grau-Costa_Verde.jpg')" role="img" aria-label="Mar y El Niño"></span><b>Mar y El Niño</b><span>Estaciones de IMARPE, puntos calientes y el mar hasta 500 m.</span></a>
+  <a class="xc" href="rios.html"><span class="ximg" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/R%C3%ADo_R%C3%ADmac%2C_Lima_2021.jpg/1920px-R%C3%ADo_R%C3%ADmac%2C_Lima_2021.jpg')" role="img" aria-label="Ríos"></span><b>Ríos</b><span>Caudales y niveles de unas 150 estaciones, con sus umbrales de alerta.</span></a>
+  <a class="xc" href="salud.html"><span class="ximg" style="--img:url('https://upload.wikimedia.org/wikipedia/commons/2/2c/Aedes_aegypti_CDC-Gathany.jpg')" role="img" aria-label="Clima y salud"></span><b>Clima y salud</b><span>Dengue: casos del CDC-MINSA y el clima que favorece al mosquito.</span></a>
   <a class="xc" href="aprendizaje.html"><span class="ximg" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Circuito_Costa_Verde_1.jpg/1920px-Circuito_Costa_Verde_1.jpg')" role="img" aria-label="El modelo que aprende"></span><b>El modelo que aprende</b><span>Cada pronóstico se compara con lo que pasó en 23 aeropuertos.</span></a>
-  <a class="xc" href="metodologia.html"><span class="ximg" style="--img:url('https://upload.wikimedia.org/wikipedia/commons/1/16/Comparing_Sea_Level_During_El_Ni%C3%B1o_Events_%28PIA26099%29.jpg')" role="img" aria-label="Metodología"></span><b>Metodología</b><span>Ingredientes, fórmulas, fuentes y límites, explicados.</span></a>
+  <a class="xc big" href="metodologia.html"><span class="ximg" style="--img:url('https://upload.wikimedia.org/wikipedia/commons/1/16/Comparing_Sea_Level_During_El_Ni%C3%B1o_Events_%28PIA26099%29.jpg')" role="img" aria-label="Metodología"></span><b>Metodología</b><span>Ingredientes, fórmulas, fuentes y límites, explicados.</span></a>
  </div>
- <p class="ccred">Imágenes: <a href="https://commons.wikimedia.org/wiki/File:ISS032-E-23439_-_View_of_Peru.jpg">NASA / ISS, dominio público</a> · <a href="https://commons.wikimedia.org/wiki/File:Cordillera_Blanca_from_Huaraz.jpg">Uwebart, CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Mar_de_Grau-Costa_Verde.jpg">Pilar, CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Circuito_Costa_Verde_1.jpg">Pilar, CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Comparing_Sea_Level_During_El_Ni%C3%B1o_Events_(PIA26099).jpg">NASA/JPL-Caltech, dominio público</a></p>
+ <p class="ccred">Imágenes: <a href="https://commons.wikimedia.org/wiki/File:ISS032-E-23439_-_View_of_Peru.jpg">NASA / ISS, dominio público</a> · <a href="https://commons.wikimedia.org/wiki/File:Cordillera_Blanca_from_Huaraz.jpg">Uwebart, CC BY-SA 3.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Mar_de_Grau-Costa_Verde.jpg">Pilar, CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Circuito_Costa_Verde_1.jpg">Pilar, CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:R%C3%ADo_R%C3%ADmac,_Lima_2021.jpg">Pasajero perdido, CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Aedes_aegypti_CDC-Gathany.jpg">James Gathany / CDC, dominio público</a> · <a href="https://commons.wikimedia.org/wiki/File:Comparing_Sea_Level_During_El_Ni%C3%B1o_Events_(PIA26099).jpg">NASA/JPL-Caltech, dominio público</a></p>
 </div>
 </div></section>
 <section class="w diag">
- <div class="sech"><h2>Lo que dice el mar hoy</h2><a href="nino.html">Ver El Niño y el mar →</a></div>
+ <div class="sech"><h2>Lo que dice el mar hoy</h2><a href="nino.html">Ver Mar y El Niño →</a></div>
  <div id="sQ"></div>
 </section>
 <div id="site-foot"></div>
-<script src="assets/layout.js?v=202612141423" data-foot></script>
+<script src="assets/layout.js?v=202612142232" data-foot></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="assets/app.js?v=202612141423"></script>
+<script src="assets/extra.js?v=202612142232"></script>
+<script src="assets/app.js?v=202612142232"></script>
 </body>
 </html>
