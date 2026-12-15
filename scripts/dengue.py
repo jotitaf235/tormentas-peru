@@ -8,7 +8,7 @@ diario oficial y abierto, así que el sitio muestra la última SE disponible.
 Guarda también el texto del PDF (dengue_texto.txt) para revisar el formato
 si el CDC cambia su diseño. Si algo falla, conserva el archivo anterior.
 """
-import json, re, subprocess, sys, tempfile, datetime as dt, unicodedata
+import json, re, subprocess, sys, tempfile, time, datetime as dt, unicodedata
 from pathlib import Path
 import requests
 
@@ -29,7 +29,7 @@ def candidatos():
     """URLs posibles del último PDF, de la más nueva a la más vieja."""
     vistos = []
     try:
-        h = requests.get(SALA, headers=UA, timeout=40).text
+        h = requests.get(SALA, headers=UA, timeout=(10, 30)).text
         for a, se in re.findall(r"/sala/(\d{4})/SE(\d+)/dengue\.pdf", h):
             vistos.append((int(a), int(se)))
     except Exception as e:
@@ -42,9 +42,14 @@ def candidatos():
 
 
 def bajar_pdf():
+    t0 = time.time()
     for u in candidatos():
+        if time.time() - t0 > 150:
+            print("CDC: se agotó el tiempo buscando el PDF")
+            break
         try:
-            r = requests.get(u, headers=UA, timeout=60, allow_redirects=False)
+            r = requests.get(u, headers=UA, timeout=(10, 40), allow_redirects=False)
+            print("  ", r.status_code, u)
             if r.status_code == 200 and r.content[:4] == b"%PDF":
                 return u, r.content
         except Exception:
