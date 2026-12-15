@@ -184,6 +184,11 @@ function dengueCifras(g) {
     $('dAnios').innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="rchart" role="img" aria-label="Casos de dengue por año">${pa.anios.map((a, i) => { const bh = (pa.casos[i] / mx) * (h - 50), x = 20 + i * bw; const last = i === pa.anios.length - 1; return `<rect x="${x + 6}" y="${h - 24 - bh}" width="${bw - 12}" height="${bh}" rx="4" fill="${last ? '#c8361f' : '#2f7fe0'}" opacity="${last ? 1 : .55}"/><text x="${x + bw / 2}" y="${h - 8}" text-anchor="middle" font-size="12" fill="currentColor">${a}</text><text x="${x + bw / 2}" y="${h - 30 - bh}" text-anchor="middle" font-size="11.5" fill="currentColor">${nf.format(pa.casos[i])}</text>`; }).join('')}</svg>
      <p class="src">Casos acumulados hasta la misma semana de cada año. El último año va en rojo.</p>`;
   }
+  const dp = g.departamentos || [];
+  if (dp.length && $('dDeps')) {
+    const mx = dp[0].casos;
+    $('dDeps').innerHTML = `<h3 class="h3s">Casos por departamento en ${g.anio}</h3><ol class="sdeps dd">${dp.map(d => `<li><span>${esc(d.n)}</span><i style="--w:${Math.max(1, Math.round(100 * d.casos / mx))}%;--c:#c8361f"></i><b>${nf.format(d.casos)}</b></li>`).join('')}</ol>`;
+  }
   $('dSrc').innerHTML = `Fuente: <a href="${esc(g.url)}">${esc(g.fuente)}</a>, semana epidemiológica ${g.se ?? '—'}. Revisado ${hace(Date.parse(g.generado))}. <a href="${esc(g.pagina)}">Sala situacional oficial →</a>`;
   if (PAGE === 'inicio') return;
 }

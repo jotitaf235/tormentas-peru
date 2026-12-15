@@ -350,3 +350,4 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .h3s{font:700 20px var(--fh);margin:0 0 10px}
 .sdeps{list-style:none;padding:0;margin:0;display:grid;gap:7px}.sdeps li{display:grid;grid-template-columns:9em 1fr 2.4em;gap:10px;align-items:center;font-size:15px}
 .sdeps i{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--w),var(--card) var(--w))}.sdeps b{text-align:right}
+.ddeps{margin-top:22px}.sdeps.dd{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px}.sdeps.dd li{grid-template-columns:8.5em 1fr 4.2em}

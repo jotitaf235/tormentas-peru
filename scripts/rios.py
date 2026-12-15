@@ -73,6 +73,12 @@ def estado(v, ua, ue):
     return "normal"
 
 
+def estado_corrida(msg):
+    """Deja constancia del último intento (sirve para revisar fallas sin acceso a los registros)."""
+    (SALIDA.parent / "rios_estado.json").write_text(json.dumps(
+        {"intento": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "resultado": msg}, ensure_ascii=False), encoding="utf-8")
+
+
 def main():
     ses = requests.Session()
     try:
@@ -80,6 +86,7 @@ def main():
             {"pIDMapa": 229, "CodigoUH": "0", "pParametros": "<Registro></Registro>", "pIdModulo": 0}))
     except Exception as e:
         print("ANA: no respondió la lista de estaciones:", e)
+        estado_corrida(f"sin lista: {str(e)[:200]}")
         return 0
     pts = [p for p in lista if isinstance(p.get("C"), list) and p["C"] and isinstance(p["C"][0], (int, float))]
     print(f"ANA: {len(pts)} estaciones")
@@ -123,6 +130,7 @@ def main():
         time.sleep(0.4)
     if fallos > len(pts) * 0.6:
         print("ANA: demasiadas fallas, conservo el archivo anterior")
+        estado_corrida(f"{fallos} de {len(pts)} estaciones sin serie")
         return 0
     cuenta = {k: sum(1 for x in est if x["estado"] == k) for k in ("emergencia", "alerta", "normal", "sd")}
     out = {"generado": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
@@ -131,6 +139,7 @@ def main():
            "resumen": cuenta, "estaciones": est}
     SALIDA.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("ríos:", cuenta, "->", SALIDA)
+    estado_corrida(f"ok: {len(est)} estaciones, {fallos} sin serie")
     return 0
 
 
