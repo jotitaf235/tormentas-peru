@@ -1,1 +1,1 @@
-{"intento": "2026-12-21T19:30Z", "resultado": "sin lista: HTTPSConnectionPool(host='snirh.ana.gob.pe', port=443): Max retries exceeded with url: /VisorPorCuenca/ServicioGeneral.asmx/ListarMapaGEO (Caused by ConnectTimeoutError(<HTTPSConnection(host='snirh.an"}
+{"intento": "2026-12-21T19:42Z", "resultado": "sin lista: HTTPSConnectionPool(host='snirh.ana.gob.pe', port=443): Max retries exceeded with url: /VisorPorCuenca/ServicioGeneral.asmx/ListarMapaGEO (Caused by ConnectTimeoutError(<HTTPSConnection(host='snirh.an"}
